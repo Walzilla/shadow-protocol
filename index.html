@@ -1,0 +1,4839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SHADOW PROTOCOL - Tactical Stealth</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>🕵️</text></svg>">
+</head>
+<body>
+
+<div id="scanline-overlay"></div>
+
+<!-- Login Screen -->
+<div id="login-screen">
+  <h1>SHADOW PROTOCOL</h1>
+  <div class="subtitle">TACTICAL STEALTH</div>
+  <div style="font-size:11px;color:#555;margin-bottom:18px;letter-spacing:2px">[ JH GAMES ]</div>
+  <div class="login-tabs">
+    <button id="login-tab-login" style="background:#0a1a10;color:#00ff66;border:2px solid #00ff66;border-right:none;border-radius:6px 0 0 6px">LOG IN</button>
+    <button id="login-tab-signup" style="background:#0a0a0a;color:#888;border:2px solid #333;border-radius:0 6px 6px 0">SIGN UP</button>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:10px">
+    <input id="login-username" type="text" placeholder="Username" maxlength="20">
+    <input id="login-pin" type="password" placeholder="PIN (4-8 digits)" maxlength="8" inputmode="numeric">
+    <button class="btn" id="login-submit-btn" style="padding:10px">LOG IN</button>
+  </div>
+  <div id="login-error" style="color:#ff3333;font-size:12px;min-height:18px;text-align:center"></div>
+  <button id="login-guest-btn" style="padding:6px 20px;background:none;color:#666;border:1px dashed #444;cursor:pointer;font-family:'Rajdhani',sans-serif;font-size:12px;letter-spacing:1px;border-radius:4px;margin-top:8px">Play as Guest</button>
+  <div style="font-size:9px;color:#444;margin-top:16px;letter-spacing:1px">Your JH Games account works across all games</div>
+  <div style="font-size:10px;color:#f5c842;margin-top:20px;letter-spacing:1px;text-shadow:0 0 8px rgba(245,200,66,0.3)">Created by JH Games</div>
+</div>
+
+<!-- Animated Background Canvas (shared across menu screens) -->
+<canvas id="title-bg-canvas"></canvas>
+
+<!-- Title Screen -->
+<div id="title-screen">
+  <h1>SHADOW PROTOCOL</h1>
+  <div class="subtitle">TACTICAL STEALTH</div>
+  <div id="cloud-user-info">
+    <span id="cloud-username-display"></span>
+    <button id="cloud-logout-btn">LOG OUT</button>
+  </div>
+  <button class="btn" id="btn-newgame" style="margin-top:30px">NEW GAME</button>
+  <button class="btn" id="btn-missions" style="margin-top:10px">MISSIONS</button>
+  <button class="btn btn-blue" id="btn-loadout" style="margin-top:10px">LOADOUT</button>
+  <button class="btn btn-gold" id="btn-upgrades" style="margin-top:10px">UPGRADES</button>
+  <button class="btn btn-blue" id="btn-stats" style="margin-top:10px">STATS</button>
+  <button class="btn" id="btn-settings" style="margin-top:10px">SETTINGS</button>
+  <div style="margin-top:20px;font-size:11px;color:#f5c842;letter-spacing:2px;text-shadow:0 0 8px rgba(245,200,66,0.3)">Created by JH Games</div>
+</div>
+
+<!-- Mission Select -->
+<div id="mission-select">
+  <h2>MISSIONS</h2>
+  <div id="mission-list"></div>
+  <button class="btn" id="missions-back-btn" style="margin-top:16px">BACK</button>
+</div>
+
+<!-- Loadout Screen -->
+<div id="loadout-screen">
+  <h2>LOADOUT</h2>
+  <div style="color:#888;font-size:12px;margin-bottom:16px;letter-spacing:1px">Select your primary and secondary weapons</div>
+  <div id="loadout-list"></div>
+  <button class="btn btn-blue" id="loadout-back-btn" style="margin-top:16px">BACK</button>
+</div>
+
+<!-- Upgrades Screen -->
+<div id="upgrades-screen">
+  <h2>UPGRADES</h2>
+  <div id="currency-display" style="color:#f5c842;font-family:'Orbitron',sans-serif;font-size:16px;margin-bottom:16px">0 CR</div>
+  <div id="upgrades-list"></div>
+  <button class="btn btn-gold" id="upgrades-back-btn" style="margin-top:16px">BACK</button>
+</div>
+
+<!-- Stats Screen -->
+<div id="stats-screen">
+  <h2>PLAYER STATS</h2>
+  <div id="stats-content" style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center;max-width:500px"></div>
+  <button class="btn btn-blue" id="stats-back-btn" style="margin-top:20px">BACK</button>
+</div>
+
+<!-- Settings Screen -->
+<div id="settings-screen">
+  <h2 style="font-family:'Orbitron',sans-serif;color:#00ff66;font-size:24px;letter-spacing:4px;margin-bottom:24px">SETTINGS</h2>
+  <div style="display:flex;flex-direction:column;gap:14px;min-width:300px">
+    <div style="color:#888;font-size:12px;letter-spacing:2px">MOUSE SENSITIVITY</div>
+    <div style="display:flex;align-items:center;gap:12px">
+      <input type="range" id="sens-slider" min="1" max="20" value="8" style="width:200px;accent-color:#00ff66">
+      <span id="sens-label" style="color:#fff;font-size:14px">8</span>
+    </div>
+    <div style="color:#888;font-size:12px;letter-spacing:2px;margin-top:8px">SFX VOLUME</div>
+    <div style="display:flex;align-items:center;gap:12px">
+      <input type="range" id="sfx-volume" min="0" max="100" value="40" style="width:200px;accent-color:#00ff66">
+      <span id="sfx-volume-label" style="color:#fff;font-size:14px">40%</span>
+    </div>
+  </div>
+  <button class="btn" id="settings-back-btn" style="margin-top:24px">BACK</button>
+</div>
+
+<!-- Briefing Screen -->
+<div id="briefing-screen">
+  <h2 id="briefing-title">MISSION BRIEFING</h2>
+  <div id="briefing-text"></div>
+  <div id="briefing-objectives"></div>
+  <button class="btn" id="briefing-start-btn">BEGIN MISSION</button>
+</div>
+
+<!-- Game Container -->
+<div id="game-container" style="display:none">
+<canvas id="game"></canvas>
+<div class="hud">
+  <div id="crosshair">+</div>
+  <div id="hp-area">
+    <span id="hp-text">100</span>
+    <div id="hp-bar-bg"><div id="hp-bar"></div></div>
+  </div>
+  <div id="ammo-area">
+    <div id="weapon-name">KNIFE</div>
+    <div><span id="ammo-current">--</span> <span id="ammo-reserve"></span></div>
+    <div id="reload-text"></div>
+  </div>
+  <div id="weapon-slots"></div>
+  <div id="alert-indicator" class="green">GREEN</div>
+  <div id="noise-meter"><div id="noise-fill" style="height:0%"></div></div>
+  <div id="noise-label">NOISE</div>
+  <div id="objective-tracker"><span id="objective-text">Objective</span></div>
+  <div id="mission-timer">00:00</div>
+  <div id="interact-prompt">Press E to interact</div>
+  <div id="gadget-area">
+    <div id="gadget-name">LOCKPICK</div>
+    <div id="gadget-count">x1</div>
+  </div>
+  <div id="minimap-container"><canvas id="minimap" width="200" height="200"></canvas></div>
+  <div id="damage-flash"></div>
+  <div id="progress-bar-container">
+    <div id="progress-label">HACKING...</div>
+    <div id="progress-bar-bg"><div id="progress-bar-fill"></div></div>
+  </div>
+  <div id="notification"></div>
+</div>
+
+<!-- Pause Menu -->
+<div id="pause-menu">
+  <h2>PAUSED</h2>
+  <button class="btn" id="pause-resume-btn" style="margin-bottom:10px">RESUME</button>
+  <button class="btn btn-red" id="pause-quit-btn">QUIT TO MENU</button>
+</div>
+
+<!-- Death Screen -->
+<div id="death-screen">
+  <h2>MISSION FAILED</h2>
+  <p id="death-reason">You were eliminated</p>
+  <button class="btn btn-red" id="death-retry-btn" style="margin-top:20px">RETRY</button>
+  <button class="btn" id="death-menu-btn" style="margin-top:10px">MENU</button>
+</div>
+
+<!-- Mission Complete -->
+<div id="mission-complete">
+  <h2>MISSION COMPLETE</h2>
+  <div id="mission-rating" style="color:#f5c842">S</div>
+  <div id="mission-score-breakdown"></div>
+  <button class="btn" id="complete-continue-btn">CONTINUE</button>
+</div>
+
+<!-- Admin Panel Overlay -->
+<div id="admin-panel-overlay">
+  <div id="admin-panel-title">ADMIN PANEL</div>
+  <div id="admin-btn-grid"></div>
+  <button id="admin-close-btn">CLOSE</button>
+  <div id="admin-status-msg"></div>
+</div>
+
+<!-- Vignette Overlay -->
+<div id="vignette-overlay"></div>
+
+<!-- Red Alert Border -->
+<div id="alert-border"></div>
+</div>
+
+<script>
+// ============================================================
+// SHADOW PROTOCOL — Tactical Stealth Game
+// Created by JH Games
+// ============================================================
+
+function safeNum(v, fallback) { return (isFinite(v) && !isNaN(v)) ? v : fallback; }
+
+// ============================================================
+// CANVAS SETUP
+// ============================================================
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+let W = window.innerWidth;
+let H = window.innerHeight;
+let RAYS = Math.floor(W / 2);
+const FOV = Math.PI / 3;
+const TILE = 1;
+
+// Full screen canvas setup
+function resizeCanvas() {
+  W = window.innerWidth;
+  H = window.innerHeight;
+  RAYS = Math.floor(W / 2);
+  canvas.width = W;
+  canvas.height = H;
+}
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+// ============================================================
+// CLOUD AUTH (JH Games Universal Login)
+// ============================================================
+const CLOUD_API = 'https://throne-guard-sync.jayhwang0503.workers.dev';
+
+const CloudAuth = {
+  username: null,
+  pin: null,
+  loggedIn: false,
+  isLoginMode: true,
+  _syncTimeout: null,
+  _lastSyncTime: 0,
+
+  init() {
+    document.getElementById('login-tab-login').addEventListener('click', () => { CloudAuth.isLoginMode = true; CloudAuth._updateTabs(); });
+    document.getElementById('login-tab-signup').addEventListener('click', () => { CloudAuth.isLoginMode = false; CloudAuth._updateTabs(); });
+    document.getElementById('login-submit-btn').addEventListener('click', () => CloudAuth.submit());
+    document.getElementById('login-guest-btn').addEventListener('click', () => CloudAuth.playAsGuest());
+    document.getElementById('login-pin').addEventListener('keydown', e => { if (e.code === 'Enter') CloudAuth.submit(); });
+    document.getElementById('cloud-logout-btn').addEventListener('click', () => CloudAuth.logout());
+    CloudAuth.autoLogin();
+  },
+
+  _updateTabs() {
+    const loginTab = document.getElementById('login-tab-login');
+    const signupTab = document.getElementById('login-tab-signup');
+    const submitBtn = document.getElementById('login-submit-btn');
+    if (CloudAuth.isLoginMode) {
+      loginTab.style.background = '#0a1a10'; loginTab.style.color = '#00ff66'; loginTab.style.borderColor = '#00ff66';
+      signupTab.style.background = '#0a0a0a'; signupTab.style.color = '#888'; signupTab.style.borderColor = '#333';
+      submitBtn.textContent = 'LOG IN';
+    } else {
+      signupTab.style.background = '#0a1a10'; signupTab.style.color = '#00ff66'; signupTab.style.borderColor = '#00ff66';
+      loginTab.style.background = '#0a0a0a'; loginTab.style.color = '#888'; loginTab.style.borderColor = '#333';
+      submitBtn.textContent = 'SIGN UP';
+    }
+  },
+
+  async submit() {
+    const username = document.getElementById('login-username').value.trim();
+    const pin = document.getElementById('login-pin').value.trim();
+    const errEl = document.getElementById('login-error');
+    errEl.textContent = '';
+    if (!username || username.length < 1) { errEl.textContent = 'Enter a username'; return; }
+    if (!pin || pin.length < 4 || pin.length > 8 || !/^\d+$/.test(pin)) { errEl.textContent = 'PIN must be 4-8 digits'; return; }
+    const endpoint = CloudAuth.isLoginMode ? '/account/login' : '/account/signup';
+    try {
+      document.getElementById('login-submit-btn').textContent = 'Loading...';
+      const res = await fetch(CLOUD_API + endpoint, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, pin })
+      });
+      const data = await res.json();
+      if (!res.ok || data.error) { errEl.textContent = data.error || 'Request failed'; document.getElementById('login-submit-btn').textContent = CloudAuth.isLoginMode ? 'LOG IN' : 'SIGN UP'; return; }
+      CloudAuth.username = username;
+      CloudAuth.pin = pin;
+      CloudAuth.loggedIn = true;
+      localStorage.setItem('sp_cloud_user', username);
+      localStorage.setItem('sp_cloud_pin', pin);
+      if (data.saveData) CloudAuth._loadCloudData(data.saveData);
+      CloudAuth._showLoggedIn();
+      document.getElementById('login-screen').style.display = 'none';
+      document.getElementById('title-screen').style.display = 'flex';
+    } catch (e) {
+      errEl.textContent = 'Network error, try again';
+      document.getElementById('login-submit-btn').textContent = CloudAuth.isLoginMode ? 'LOG IN' : 'SIGN UP';
+    }
+  },
+
+  async autoLogin() {
+    const user = localStorage.getItem('sp_cloud_user');
+    const pin = localStorage.getItem('sp_cloud_pin');
+    if (user && pin) {
+      try {
+        const res = await fetch(CLOUD_API + '/account/login', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username: user, pin })
+        });
+        const data = await res.json();
+        if (res.ok && !data.error) {
+          CloudAuth.username = user;
+          CloudAuth.pin = pin;
+          CloudAuth.loggedIn = true;
+          if (data.saveData) CloudAuth._loadCloudData(data.saveData);
+          CloudAuth._showLoggedIn();
+          document.getElementById('login-screen').style.display = 'none';
+          document.getElementById('title-screen').style.display = 'flex';
+          return;
+        }
+      } catch (e) {}
+      localStorage.removeItem('sp_cloud_user');
+      localStorage.removeItem('sp_cloud_pin');
+    }
+    document.getElementById('title-screen').style.display = 'none';
+    document.getElementById('login-screen').style.display = 'flex';
+  },
+
+  playAsGuest() {
+    CloudAuth.loggedIn = false;
+    CloudAuth.username = null;
+    CloudAuth.pin = null;
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('title-screen').style.display = 'flex';
+    document.getElementById('cloud-user-info').style.display = 'none';
+  },
+
+  logout() {
+    CloudAuth.loggedIn = false;
+    CloudAuth.username = null;
+    CloudAuth.pin = null;
+    localStorage.removeItem('sp_cloud_user');
+    localStorage.removeItem('sp_cloud_pin');
+    document.getElementById('cloud-user-info').style.display = 'none';
+    document.getElementById('title-screen').style.display = 'none';
+    document.getElementById('login-screen').style.display = 'flex';
+    document.getElementById('login-username').value = '';
+    document.getElementById('login-pin').value = '';
+    document.getElementById('login-error').textContent = '';
+  },
+
+  _showLoggedIn() {
+    document.getElementById('cloud-user-info').style.display = 'block';
+    document.getElementById('cloud-username-display').textContent = 'Logged in as: ' + CloudAuth.username;
+  },
+
+  _buildSaveData() {
+    return {
+      completedMissions: SAVE.completedMissions,
+      missionScores: SAVE.missionScores,
+      currency: SAVE.currency,
+      upgrades: SAVE.upgrades,
+      stats: SAVE.stats,
+      loadout: SAVE.loadout
+    };
+  },
+
+  _loadCloudData(sd) {
+    try {
+      if (typeof sd === 'string') sd = JSON.parse(sd);
+      if (sd.completedMissions) SAVE.completedMissions = sd.completedMissions;
+      if (sd.missionScores) SAVE.missionScores = sd.missionScores;
+      if (sd.currency !== undefined) SAVE.currency = sd.currency;
+      if (sd.upgrades) SAVE.upgrades = sd.upgrades;
+      if (sd.stats) SAVE.stats = sd.stats;
+      if (sd.loadout) SAVE.loadout = sd.loadout;
+      saveToDisk();
+    } catch(e) { console.warn('Failed to load cloud data', e); }
+  },
+
+  async syncSave() {
+    if (!CloudAuth.loggedIn || !CloudAuth.username || !CloudAuth.pin) return;
+    try {
+      await fetch(CLOUD_API + '/account/save', {
+        method: 'PUT', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: CloudAuth.username, pin: CloudAuth.pin, saveData: CloudAuth._buildSaveData() })
+      });
+    } catch(e) { console.warn('Cloud sync failed', e); }
+  },
+
+  debouncedSync() {
+    if (!CloudAuth.loggedIn) return;
+    const now = Date.now();
+    if (now - CloudAuth._lastSyncTime < 5000) {
+      clearTimeout(CloudAuth._syncTimeout);
+      CloudAuth._syncTimeout = setTimeout(() => { CloudAuth._lastSyncTime = Date.now(); CloudAuth.syncSave(); }, 5000 - (now - CloudAuth._lastSyncTime));
+    } else {
+      CloudAuth._lastSyncTime = now;
+      CloudAuth.syncSave();
+    }
+  }
+};
+
+// ============================================================
+// SAVE DATA
+// ============================================================
+const SAVE = {
+  completedMissions: [],
+  missionScores: {},
+  currency: 0,
+  upgrades: [],
+  loadout: { primary: 'silenced_pistol', secondary: 'knife', gadget: 'lockpick' },
+  stats: {
+    missionsPlayed: 0,
+    missionsCompleted: 0,
+    guardsKilled: 0,
+    guardsKnockedOut: 0,
+    timesDetected: 0,
+    ghostRuns: 0,
+    totalScore: 0,
+    alarmsTriggered: 0
+  }
+};
+
+function saveToDisk() {
+  localStorage.setItem('shadow_protocol_save', JSON.stringify(SAVE));
+}
+
+function loadFromDisk() {
+  try {
+    const d = JSON.parse(localStorage.getItem('shadow_protocol_save'));
+    if (d) {
+      if (d.completedMissions) SAVE.completedMissions = d.completedMissions;
+      if (d.missionScores) SAVE.missionScores = d.missionScores;
+      if (d.currency !== undefined) SAVE.currency = d.currency;
+      if (d.upgrades) SAVE.upgrades = d.upgrades;
+      if (d.stats) Object.assign(SAVE.stats, d.stats);
+      if (d.loadout) Object.assign(SAVE.loadout, d.loadout);
+    }
+  } catch(e) {}
+}
+loadFromDisk();
+
+// ============================================================
+// WEAPONS
+// ============================================================
+const WEAPONS = {
+  knife:           { name:'KNIFE',           dmg:100, rate:0.5,  mag:0,  reserve:0,  noise:0,  silenced:true,  melee:true,  slot:1 },
+  silenced_pistol: { name:'SILENCED PISTOL', dmg:30,  rate:0.3,  mag:12, reserve:48, noise:3,  silenced:true,  melee:false, slot:2 },
+  pistol:          { name:'PISTOL',          dmg:35,  rate:0.35, mag:15, reserve:45, noise:15, silenced:false, melee:false, slot:2 },
+  smg:             { name:'SMG',             dmg:22,  rate:0.08, mag:30, reserve:90, noise:8,  silenced:true,  melee:false, slot:3 },
+  rifle:           { name:'RIFLE',           dmg:35,  rate:0.1,  mag:30, reserve:60, noise:25, silenced:false, melee:false, slot:3 },
+  shotgun:         { name:'SHOTGUN',         dmg:15,  rate:0.8,  mag:8,  reserve:24, noise:30, silenced:false, melee:false, slot:3, pellets:6 },
+  sniper:          { name:'SNIPER',          dmg:150, rate:1.5,  mag:5,  reserve:15, noise:35, silenced:false, melee:false, slot:4 },
+  tranq:           { name:'TRANQ GUN',       dmg:0,   rate:1.0,  mag:5,  reserve:10, noise:2,  silenced:true,  melee:false, slot:5, sleep:15 }
+};
+
+// ============================================================
+// GADGETS
+// ============================================================
+const GADGETS = {
+  lockpick:    { name:'LOCKPICK',      desc:'Opens locked doors (hold E, 3s)',         uses: 99, duration: 3 },
+  hacking:     { name:'HACKING TOOL',  desc:'Disables cameras/lasers, hacks terminals', uses: 99, duration: 4 },
+  disguise:    { name:'DISGUISE KIT',  desc:'Guards ignore you for 15s',               uses: 3,  duration: 15 },
+  smoke:       { name:'SMOKE GRENADE', desc:'Blocks LOS in radius 3 for 8s',           uses: 2,  radius: 3, duration: 8 },
+  emp:         { name:'EMP GRENADE',   desc:'Disables electronics in radius 5 for 10s', uses: 2,  radius: 5, duration: 10 }
+};
+
+// ============================================================
+// UPGRADES DEFINITIONS
+// ============================================================
+const UPGRADE_DEFS = {
+  extended_mag:   { name:'Extended Mag',   desc:'+50% magazine size',   cost:200 },
+  armor_piercing: { name:'Armor Piercing', desc:'+20% damage',          cost:400 },
+  fast_reload:    { name:'Fast Reload',    desc:'Reload 40% faster',    cost:300 },
+  soft_shoes:     { name:'Soft Shoes',     desc:'-50% movement noise',  cost:250 },
+  ghost_suit:     { name:'Ghost Suit',     desc:'Harder to detect in dark', cost:500 },
+  fast_lockpick:  { name:'Fast Lockpick',  desc:'Lockpick 50% faster',  cost:200 },
+  fast_hack:      { name:'Fast Hack',      desc:'Hack 50% faster',      cost:200 },
+  extra_smoke:    { name:'Extra Smoke',    desc:'+1 smoke grenade',     cost:150 },
+  extra_emp:      { name:'Extra EMP',      desc:'+1 EMP grenade',       cost:150 },
+  extra_disguise: { name:'Extra Disguise', desc:'+1 disguise use',      cost:300 },
+  body_armor:     { name:'Body Armor',     desc:'Take 25% less damage', cost:350 },
+  med_training:   { name:'Med Training',   desc:'Start with 125 HP',    cost:250 }
+};
+
+// ============================================================
+// GAME STATE
+// ============================================================
+const STATE = {
+  phase: 'menu', // menu, playing, paused, dead, complete
+  currentMission: 0,
+  missionTime: 0,
+  alertLevel: 'GREEN', // GREEN, YELLOW, RED
+  alertTimer: 0,
+  noiseLevel: 0,
+  everDetected: false,
+  everRed: false,
+  killCount: 0,
+  knockoutCount: 0,
+  objectivesCompleted: [],
+  allObjectives: [],
+  // Disguise timer
+  disguiseTimer: 0,
+  // Smoke grenades active
+  smokeEffects: [],
+  // EMP effects active
+  empEffects: [],
+  // Interaction state
+  interacting: false,
+  interactProgress: 0,
+  interactTarget: null,
+  interactType: null,
+  interactDuration: 0,
+  // Doors state: key = "x,y" -> 'open','locked','unlocked','hacked'
+  doors: {},
+  // Cameras disabled
+  disabledCameras: {},
+  // Lasers disabled
+  disabledLasers: {},
+  // Alarm panels disabled
+  disabledAlarms: {},
+  // Hacked terminals
+  hackedTerminals: {},
+  // Items picked up
+  pickedUpItems: {},
+  // Guard bodies hidden
+  hiddenBodies: []
+};
+
+// ============================================================
+// PLAYER
+// ============================================================
+const player = {
+  x: 5, y: 5, angle: 0,
+  hp: 100, maxHp: 100,
+  alive: true,
+  speed: 3.5,
+  crouching: false,
+  sprinting: false,
+  weaponIndex: 0,
+  weapons: ['knife', 'silenced_pistol'],
+  ammo: {},
+  gadgetIndex: 0,
+  gadgets: ['lockpick', 'hacking', 'disguise', 'smoke', 'emp'],
+  gadgetUses: {},
+  shootCooldown: 0,
+  reloading: false,
+  reloadTimer: 0,
+  // Noclip for admin
+  noclip: false,
+  speedHack: false
+};
+
+// ============================================================
+// INPUT
+// ============================================================
+const keys = {};
+let adminPanelVisible = false;
+let mouseX = 0, mouseY = 0;
+let mouseDX = 0;
+let mouseDown = false;
+let sensitivity = 0.002;
+
+document.addEventListener('keydown', e => {
+  keys[e.code] = true;
+  if (STATE.phase === 'playing') {
+    // Weapon slots
+    if (e.code === 'Digit1' && player.weapons.length > 0) switchWeapon(0);
+    if (e.code === 'Digit2' && player.weapons.length > 1) switchWeapon(1);
+    if (e.code === 'Digit3' && player.weapons.length > 2) switchWeapon(2);
+    if (e.code === 'Digit4' && player.weapons.length > 3) switchWeapon(3);
+    if (e.code === 'Digit5' && player.weapons.length > 4) switchWeapon(4);
+    if (e.code === 'KeyG') cycleGadget();
+    if (e.code === 'KeyR') startReload();
+    if (e.code === 'Tab') { e.preventDefault(); toggleFullMap(); }
+    if (e.code === 'Escape') { e.preventDefault(); togglePause(); }
+    if (e.code === 'Digit0') { e.preventDefault(); toggleAdminPanel(); }
+  } else if (STATE.phase === 'paused') {
+    if (e.code === 'Escape') togglePause();
+  }
+});
+
+document.addEventListener('keyup', e => { keys[e.code] = false; });
+
+document.addEventListener('mousemove', e => {
+  if (document.pointerLockElement === canvas) {
+    mouseDX += e.movementX;
+  }
+});
+
+document.addEventListener('mousedown', e => {
+  if (e.button === 0) mouseDown = true;
+});
+
+document.addEventListener('mouseup', e => {
+  if (e.button === 0) mouseDown = false;
+});
+
+canvas.addEventListener('click', () => {
+  if (STATE.phase === 'playing' && document.pointerLockElement !== canvas) {
+    canvas.requestPointerLock();
+  }
+});
+
+document.addEventListener('pointerlockchange', () => {
+  if (document.pointerLockElement !== canvas && STATE.phase === 'playing' && !adminPanelVisible) {
+    togglePause();
+  }
+});
+
+function switchWeapon(idx) {
+  if (idx === player.weaponIndex) return;
+  if (player.reloading) { player.reloading = false; player.reloadTimer = 0; }
+  player.weaponIndex = idx;
+  player.shootCooldown = 0.3;
+  updateHUD();
+}
+
+function cycleGadget() {
+  player.gadgetIndex = (player.gadgetIndex + 1) % player.gadgets.length;
+  updateHUD();
+}
+
+function toggleFullMap() {
+  const mc = document.getElementById('minimap-container');
+  mc.classList.toggle('fullmap');
+  const mm = document.getElementById('minimap');
+  if (mc.classList.contains('fullmap')) {
+    mm.width = 500; mm.height = 500;
+  } else {
+    mm.width = 200; mm.height = 200;
+  }
+}
+
+// ============================================================
+// SOUND ENGINE (Web Audio API procedural)
+// ============================================================
+let audioCtx = null;
+let sfxVolume = 0.4;
+
+function initAudio() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+}
+
+function playTone(freq, duration, type, vol, ramp) {
+  if (!audioCtx) return;
+  const g = audioCtx.createGain();
+  const o = audioCtx.createOscillator();
+  o.type = type || 'square';
+  o.frequency.value = freq;
+  g.gain.value = (vol || 0.1) * sfxVolume;
+  if (ramp) g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+  o.connect(g); g.connect(audioCtx.destination);
+  o.start(); o.stop(audioCtx.currentTime + duration);
+}
+
+function playNoise(duration, vol) {
+  if (!audioCtx) return;
+  const buf = audioCtx.createBuffer(1, audioCtx.sampleRate * duration, audioCtx.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1);
+  const src = audioCtx.createBufferSource();
+  src.buffer = buf;
+  const g = audioCtx.createGain();
+  g.gain.value = (vol || 0.05) * sfxVolume;
+  g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+  src.connect(g); g.connect(audioCtx.destination);
+  src.start();
+}
+
+const SFX = {
+  gunshot(weapon) {
+    initAudio();
+    const w = WEAPONS[weapon];
+    if (!w) return;
+    if (w.melee) { playNoise(0.08, 0.15); playTone(200, 0.08, 'sawtooth', 0.08, true); return; }
+    if (w.silenced) { playNoise(0.06, 0.04); playTone(800, 0.05, 'sine', 0.03, true); return; }
+    if (weapon === 'shotgun') { playNoise(0.15, 0.2); playTone(100, 0.12, 'sawtooth', 0.15, true); return; }
+    if (weapon === 'sniper') { playNoise(0.2, 0.25); playTone(60, 0.15, 'sawtooth', 0.2, true); return; }
+    playNoise(0.1, 0.12); playTone(150, 0.08, 'sawtooth', 0.1, true);
+  },
+  footstep() { initAudio(); playNoise(0.04, 0.02); },
+  sprintStep() { initAudio(); playNoise(0.06, 0.04); },
+  crouchStep() { initAudio(); playNoise(0.02, 0.008); },
+  doorOpen() { initAudio(); playTone(300, 0.15, 'sine', 0.06, true); playTone(400, 0.1, 'sine', 0.04, true); },
+  lockpick() { initAudio(); playTone(1200, 0.05, 'sine', 0.03); },
+  hackBeep() { initAudio(); playTone(800, 0.06, 'square', 0.04); },
+  alertSiren() { initAudio(); playTone(600, 0.3, 'sawtooth', 0.08); setTimeout(() => playTone(800, 0.3, 'sawtooth', 0.08), 300); },
+  guardBark() { initAudio(); playTone(200, 0.15, 'square', 0.06, true); },
+  glassBrk() { initAudio(); playNoise(0.15, 0.15); playTone(2000, 0.08, 'sine', 0.05, true); },
+  cameraWhir() { initAudio(); playTone(400, 0.2, 'sine', 0.02); },
+  emp() { initAudio(); playNoise(0.2, 0.1); playTone(100, 0.3, 'sine', 0.08, true); },
+  smoke() { initAudio(); playNoise(0.3, 0.06); },
+  reload() { initAudio(); playTone(500, 0.08, 'sine', 0.04, true); setTimeout(() => playTone(600, 0.06, 'sine', 0.04, true), 200); },
+  hit() { initAudio(); playNoise(0.05, 0.08); playTone(300, 0.06, 'sawtooth', 0.06, true); },
+  objectiveComplete() { initAudio(); playTone(523, 0.15, 'sine', 0.06); setTimeout(() => playTone(659, 0.15, 'sine', 0.06), 150); setTimeout(() => playTone(784, 0.2, 'sine', 0.08), 300); }
+};
+
+let _lastFootstepTime = 0;
+
+// ============================================================
+// MAPS — 10 Missions
+// Tile types: 0=floor, 1=wall, 2=locked door, 3=door(unlocked), 4=player spawn,
+// 5=guard spawn, 6=glass, 7=vent, 8=objective, 9=camera, 10=laser,
+// 11=alarm panel, 12=terminal, 13=hiding spot, 14=dark zone
+// ============================================================
+
+// Helper to create filled map
+function makeMap(w, h, fill) {
+  const m = [];
+  for (let y = 0; y < h; y++) { m[y] = []; for (let x = 0; x < w; x++) m[y][x] = fill || 0; }
+  return m;
+}
+
+// MISSION 1: Embassy Infiltration (30x30) — Tutorial
+// Layout: Grand entrance hall, offices, meeting rooms, ambassador's suite, server room
+const MAP_1 = makeMap(30, 30, 1);
+(function() {
+  const m = MAP_1;
+  // === ENTRANCE HALL (large open foyer) ===
+  for (let y=1;y<8;y++) for (let x=1;x<14;x++) m[y][x]=0;
+  m[1][2]=4; // Player spawn near entrance
+  m[3][6]=13; // Pillar/hiding spot in lobby
+  // Glass wall separating lobby from reception
+  m[7][4]=6; m[7][5]=6; m[7][6]=6; m[7][7]=6; m[7][8]=6;
+
+  // === RECEPTION / SECURITY DESK ===
+  for (let y=1;y<5;y++) for (let x=15;x<22;x++) m[y][x]=0;
+  m[2][14]=3; // Door from lobby
+  m[3][18]=5; // Security guard
+  m[1][21]=9; // Camera watching entrance
+
+  // === MAIN HALLWAY (wide, 3-tile corridor connecting wings) ===
+  for (let y=8;y<11;y++) for (let x=1;x<28;x++) m[y][x]=0;
+  m[9][7]=5; // Patrolling guard
+  m[9][20]=5; // Patrolling guard
+
+  // === WEST OFFICE (meeting room) ===
+  for (let y=11;y<17;y++) for (let x=1;x<10;x++) m[y][x]=0;
+  m[11][5]=3; // Door from hallway
+  m[13][4]=12; // Terminal
+  m[14][7]=13; // Hiding spot under desk
+  m[11][1]=11; // Alarm panel
+
+  // === CENTRAL OFFICES (open plan) ===
+  for (let y=11;y<17;y++) for (let x=11;x<20;x++) m[y][x]=0;
+  m[11][15]=3; // Door from hallway
+  m[13][14]=5; // Office worker/guard
+  m[15][17]=13; // Hiding spot
+  // Glass partition
+  m[11][11]=6; m[11][12]=6;
+
+  // === EAST WING — Ambassador's Suite ===
+  for (let y=11;y<17;y++) for (let x=21;x<28;x++) m[y][x]=0;
+  m[11][21]=2; // Locked door
+  m[14][25]=8; // OBJECTIVE: Steal documents
+  m[13][23]=5; // Ambassador's guard
+  m[11][27]=9; // Camera
+  m[15][26]=13; // Hiding spot behind desk
+
+  // === SOUTH CORRIDOR ===
+  for (let y=17;y<20;y++) for (let x=3;x<27;x++) m[y][x]=0;
+  m[18][12]=5; // Patrol guard
+
+  // === DARK SERVICE CORRIDOR (west side) ===
+  for (let y=20;y<26;y++) for (let x=1;x<5;x++) m[y][x]=14;
+  for (let y=17;y<20;y++) m[y][3]=0; // Connect to south corridor
+
+  // === VENT PASSAGE (shortcut from service area to server room) ===
+  for (let x=5;x<12;x++) m[23][x]=7;
+
+  // === LASER-PROTECTED HALLWAY ===
+  for (let y=20;y<23;y++) for (let x=6;x<14;x++) m[y][x]=0;
+  m[21][8]=10; m[21][10]=10; m[21][12]=10; // Laser grid
+
+  // === SERVER ROOM ===
+  for (let y=23;y<28;y++) for (let x=12;x<22;x++) m[y][x]=0;
+  m[23][12]=2; // Locked door
+  m[25][17]=12; // Terminal (hack objective)
+  m[26][15]=8; // SECONDARY OBJECTIVE: hack server
+  m[24][19]=5; // Server room guard
+  m[23][21]=9; // Camera
+
+  // === STORAGE / EXIT AREA ===
+  for (let y=20;y<26;y++) for (let x=22;x<28;x++) m[y][x]=0;
+  m[20][25]=3; // Door
+  m[22][24]=5; // Guard
+
+  // === Connect south corridor to lower areas ===
+  for (let y=19;y<21;y++) m[y][10]=0;
+  for (let y=19;y<21;y++) m[y][24]=0;
+})();
+
+// MISSION 2: Lab Rat (35x35)
+// Layout: Reception, main corridor with glass-walled labs, clean rooms, security, bio lab
+const MAP_2 = makeMap(35, 35, 1);
+(function() {
+  const m = MAP_2;
+  // === RECEPTION / ENTRY ===
+  for (let y=1;y<6;y++) for (let x=1;x<10;x++) m[y][x]=0;
+  m[1][2]=4; // Player spawn
+  m[3][7]=5; // Receptionist guard
+
+  // === MAIN CORRIDOR (wide, clinical) ===
+  for (let y=3;y<6;y++) for (let x=10;x<32;x++) m[y][x]=0;
+  m[3][10]=3; // Door from reception
+  m[4][16]=5; m[4][24]=5; // Patrol guards
+  m[3][14]=9; m[3][22]=9; m[3][30]=9; // Cameras along corridor
+
+  // === LAB A (glass-walled research lab) ===
+  for (let y=6;y<13;y++) for (let x=10;x<18;x++) m[y][x]=0;
+  m[6][14]=2; // Locked door
+  // Glass walls facing corridor
+  m[6][10]=6; m[6][11]=6; m[6][12]=6; m[6][13]=6;
+  m[8][12]=12; // Lab terminal
+  m[8][15]=8; // OBJECTIVE: sabotage research (scanned before Lab B at y=9)
+  m[9][14]=5; // Lab guard
+  m[12][11]=13; // Hiding spot under lab bench
+
+  // === LAB B (glass-walled) ===
+  for (let y=6;y<13;y++) for (let x=20;x<28;x++) m[y][x]=0;
+  m[6][24]=3; // Door
+  // Glass walls facing corridor
+  m[6][20]=6; m[6][21]=6; m[6][22]=6; m[6][23]=6;
+  m[9][24]=8; // OBJECTIVE: steal formula
+  m[8][22]=13; // Hiding spot
+  m[7][26]=5; // Lab guard
+
+  // === VENT between labs ===
+  for (let x=18;x<20;x++) m[9][x]=7;
+
+  // === OFFICE WING (south of corridor, west side) ===
+  for (let y=6;y<13;y++) for (let x=1;x<8;x++) m[y][x]=0;
+  m[6][4]=3; // Door
+  m[8][3]=12; // Terminal
+  m[10][6]=13; // Hiding spot
+  m[11][2]=11; // Alarm panel
+
+  // === NORTH CORRIDOR (connecting upper areas) ===
+  for (let y=1;y<3;y++) for (let x=10;x<20;x++) m[y][x]=0;
+
+  // === DARK STORAGE (east) ===
+  for (let y=1;y<6;y++) for (let x=29;x<34;x++) m[y][x]=14;
+  m[3][29]=0; // Access from corridor
+  m[2][32]=13; // Hiding spot
+
+  // === SECURITY OFFICE ===
+  for (let y=14;y<20;y++) for (let x=2;x<10;x++) m[y][x]=0;
+  m[14][6]=2; // Locked door
+  m[16][4]=12; // Security terminal
+  m[17][7]=5; m[15][3]=5; // Security guards
+  m[14][9]=11; // Alarm panel
+  m[19][2]=9; // Camera
+
+  // === Connection corridor from labs to lower level ===
+  for (let y=13;y<15;y++) for (let x=6;x<28;x++) m[y][x]=0;
+  m[13][14]=5; // Patrol guard
+
+  // === DECONTAMINATION CORRIDOR (laser protected) ===
+  for (let y=14;y<20;y++) for (let x=12;x<18;x++) m[y][x]=0;
+  m[16][12]=10; m[16][14]=10; m[16][16]=10; // Laser grid
+  m[17][15]=5; // Guard
+
+  // === CLEAN ROOM ===
+  for (let y=14;y<20;y++) for (let x=20;x<28;x++) m[y][x]=0;
+  m[14][20]=3; // Door
+  m[16][24]=12; // Terminal
+  m[18][26]=5; // Guard
+  // Glass partition
+  m[14][24]=6; m[14][25]=6;
+
+  // === BIO LAB (large lower area) ===
+  for (let y=21;y<28;y++) for (let x=10;x<24;x++) m[y][x]=0;
+  m[21][17]=2; // Locked door
+  m[24][17]=8; // SECONDARY: collect bio sample
+  m[22][13]=5; m[23][20]=5; // Bio lab guards
+  m[26][15]=12; // Terminal
+  m[21][10]=9; m[27][23]=9; // Cameras
+
+  // === CONNECTION to bio lab ===
+  for (let y=19;y<22;y++) m[y][17]=0;
+  for (let y=19;y<22;y++) m[y][8]=0; // West connection
+
+  // === EXIT / EXTRACTION ===
+  for (let y=28;y<33;y++) for (let x=14;x<20;x++) m[y][x]=0;
+  m[28][17]=3; // Exit door
+  m[30][16]=5; // Exit guard
+
+  // === SERVICE TUNNEL (dark, connects storage to bio lab) ===
+  for (let y=6;y<14;y++) m[y][9]=14;
+  for (let y=14;y<21;y++) m[y][10]=0;
+
+  // === VENTS for stealth routing ===
+  for (let y=13;y<15;y++) m[y][10]=7;
+  for (let x=28;x<30;x++) m[20][x]=7;
+})();
+
+// MISSION 3: Corporate Tower (30x40)
+// Layout: Ground floor lobby/reception, elevator, office floors, CEO suite, server room
+const MAP_3 = makeMap(30, 40, 1);
+(function() {
+  const m = MAP_3;
+  // === GROUND FLOOR: LOBBY ===
+  for (let y=1;y<9;y++) for (let x=1;x<28;x++) m[y][x]=0;
+  m[1][2]=4; // Player enters through front
+  m[3][14]=5; m[5][22]=5; // Lobby security
+  m[1][27]=9; m[8][14]=9; // Cameras
+  m[7][4]=13; // Hiding behind plant
+  m[7][24]=13; // Hiding behind reception desk
+  // Glass front wall accents
+  m[1][8]=6; m[1][9]=6; m[1][10]=6;
+
+  // === STAIRWELL / ELEVATOR (connects floors) ===
+  for (let y=9;y<12;y++) for (let x=12;x<17;x++) m[y][x]=0;
+  m[9][14]=3; // Door to stairwell
+
+  // === FLOOR 2: OPEN OFFICE ===
+  // West wing - cubicle area
+  for (let y=12;y<21;y++) for (let x=1;x<12;x++) m[y][x]=0;
+  m[12][6]=3; // Door from stairwell
+  m[14][3]=12; // Terminal
+  m[16][8]=5; // Office guard
+  m[18][2]=13; // Under desk hiding
+  m[12][1]=11; // Alarm panel
+  m[20][10]=9; // Camera
+
+  // Floor 2 corridor
+  for (let y=12;y<14;y++) for (let x=12;x<17;x++) m[y][x]=0;
+
+  // East wing - conference rooms
+  for (let y=12;y<21;y++) for (let x=17;x<28;x++) m[y][x]=0;
+  m[12][22]=2; // Locked conference room
+  m[15][22]=5; // Guard
+  m[18][25]=13; // Hiding spot
+  // Glass conference room wall
+  m[12][17]=6; m[12][18]=6; m[12][19]=6;
+
+  // === STAIRWELL TO FLOOR 3 ===
+  for (let y=21;y<24;y++) for (let x=12;x<17;x++) m[y][x]=0;
+  m[21][14]=3;
+
+  // === FLOOR 3: EXECUTIVE AREA ===
+  // West - executive offices
+  for (let y=24;y<31;y++) for (let x=1;x<12;x++) m[y][x]=0;
+  m[24][6]=3;
+  m[26][4]=8; // OBJECTIVE: bug CEO office
+  m[25][8]=5; m[28][3]=5; // Executive floor guards
+  m[24][2]=10; m[24][10]=10; // Laser grid on exec floor
+  m[30][1]=9; // Camera
+
+  // East - file room and offices
+  for (let y=24;y<31;y++) for (let x=17;x<28;x++) m[y][x]=0;
+  m[24][22]=2; // Locked file room
+  m[27][23]=8; // OBJECTIVE: steal files
+  m[26][20]=5; m[28][25]=5;
+  m[24][27]=11; // Alarm
+  m[30][17]=9; // Camera
+  // Glass wall
+  m[24][17]=6; m[24][18]=6;
+
+  // Floor 3 corridor
+  for (let y=24;y<26;y++) for (let x=12;x<17;x++) m[y][x]=0;
+
+  // === DARK ZONE: Maintenance passage ===
+  for (let y=31;y<36;y++) for (let x=2;x<8;x++) m[y][x]=14;
+  for (let y=30;y<32;y++) m[y][4]=0; // Access from exec area
+
+  // === VENT from maintenance to server room ===
+  for (let x=8;x<14;x++) m[33][x]=7;
+
+  // === SERVER ROOM (restricted) ===
+  for (let y=33;y<38;y++) for (let x=14;x<24;x++) m[y][x]=0;
+  m[33][14]=2; // Locked heavy door
+  m[35][18]=12; // Server terminal
+  m[36][17]=8; // SECONDARY: download data
+  m[34][20]=5; // Server room guard
+  m[37][14]=9; // Camera
+
+  // === Connection corridors ===
+  for (let y=30;y<34;y++) m[y][14]=0; // Vertical connection to server room
+})();
+
+// MISSION 4: The Fortress (40x40)
+// Layout: Dark perimeter, gatehouse, courtyard, barracks, armory, command center, target room
+const MAP_4 = makeMap(40, 40, 1);
+(function() {
+  const m = MAP_4;
+  // === PERIMETER APPROACH (dark, outdoor) ===
+  for (let y=1;y<7;y++) for (let x=1;x<16;x++) m[y][x]=14;
+  m[1][1]=4; // Player infiltration point
+
+  // === GUARD OUTPOST (outside gate) ===
+  for (let y=1;y<6;y++) for (let x=17;x<24;x++) m[y][x]=0;
+  m[3][19]=5; m[2][22]=5; // Perimeter guards
+  m[1][23]=9; // Watchtower camera
+
+  // === MAIN GATE ===
+  for (let y=7;y<10;y++) for (let x=8;x<18;x++) m[y][x]=0;
+  m[7][13]=2; // Locked fortress gate
+  m[8][10]=5; // Gate guard
+  // Connect perimeter to gate
+  for (let y=5;y<8;y++) m[y][12]=0;
+
+  // === COURTYARD (large open area) ===
+  for (let y=10;y<22;y++) for (let x=4;x<22;x++) m[y][x]=0;
+  m[12][8]=5; m[15][14]=5; m[11][18]=5; m[19][6]=5; // Courtyard patrols
+  m[10][4]=9; m[10][21]=9; m[21][12]=9; // Watchtower cameras
+  m[14][10]=13; m[18][16]=13; // Hiding behind crates
+  m[11][21]=11; // Alarm panel on wall
+
+  // === BARRACKS (south-west of courtyard) ===
+  for (let y=22;y<28;y++) for (let x=2;x<14;x++) m[y][x]=0;
+  m[22][8]=3; // Door from courtyard
+  m[24][4]=5; m[26][10]=5; // Soldiers
+  m[23][12]=13; // Hide in bunk
+  m[25][6]=12; // Terminal
+  // Connect courtyard to barracks
+  for (let y=21;y<23;y++) m[y][8]=0;
+
+  // === ARMORY ===
+  for (let y=22;y<28;y++) for (let x=16;x<24;x++) m[y][x]=0;
+  m[22][20]=2; // Locked armory door
+  m[24][20]=12; // Terminal
+  m[26][18]=8; // SECONDARY: steal weapons intel
+  m[23][22]=5; // Armory guard
+  // Connect courtyard to armory
+  for (let y=21;y<23;y++) m[y][20]=0;
+
+  // === INNER COMPOUND (command building) ===
+  for (let y=10;y<20;y++) for (let x=24;x<38;x++) m[y][x]=0;
+  m[13][24]=2; // Locked compound entrance
+  m[11][28]=5; m[14][32]=5; m[17][36]=5; m[16][26]=5; // Compound guards
+  m[10][37]=9; m[19][30]=9; // Cameras
+  m[15][26]=13; // Hiding spot
+  // Glass observation wall
+  m[10][24]=6; m[10][25]=6; m[10][26]=6;
+
+  // === COMMAND CENTER ===
+  for (let y=12;y<16;y++) for (let x=28;x<36;x++) m[y][x]=0;
+  m[12][28]=3;
+  m[13][32]=12; // Command terminal
+  m[14][34]=5; // Officer
+
+  // === TARGET ROOM (General's quarters) ===
+  for (let y=16;y<20;y++) for (let x=32;x<38;x++) m[y][x]=0;
+  m[16][32]=2; // Locked heavy door
+  m[18][35]=8; // OBJECTIVE: eliminate General Volkov
+  m[17][36]=5; // Personal guard
+
+  // === BASEMENT / TUNNEL SYSTEM ===
+  for (let y=28;y<36;y++) for (let x=14;x<30;x++) m[y][x]=0;
+  m[28][22]=3; // Stairway down
+  m[30][18]=14; m[30][19]=14; m[31][18]=14; m[31][19]=14; // Dark corner
+  m[32][24]=12; // Terminal
+  m[30][26]=5; m[34][16]=5; // Basement guards
+  m[28][14]=10; m[28][28]=10; // Laser grid
+
+  // === ESCAPE TUNNEL ===
+  for (let y=36;y<39;y++) for (let x=26;x<38;x++) m[y][x]=0;
+  m[36][26]=3; // Tunnel entrance
+  m[37][32]=5; // Guard
+
+  // === VENT SHORTCUTS ===
+  for (let x=16;x<24;x++) m[9][x]=7; // Vent over gate into courtyard
+  for (let y=20;y<23;y++) m[y][14]=7; // Vent from courtyard to barracks
+  for (let y=19;y<22;y++) m[y][24]=7; // Vent into compound
+
+  // === CONNECTIONS ===
+  for (let y=26;y<29;y++) m[y][22]=0; // Stairs to basement
+  for (let y=34;y<37;y++) m[y][28]=0; // Basement to escape
+})();
+
+// MISSION 5: Deep Six (25x35) — Submarine
+const MAP_5 = makeMap(25, 35, 1);
+(function() {
+  const m = MAP_5;
+  // Dock entrance
+  for (let y=1;y<5;y++) for (let x=1;x<10;x++) m[y][x]=0;
+  m[1][1]=4;
+  m[3][6]=5;
+  // Corridor to sub
+  for (let y=5;y<8;y++) for (let x=4;x<8;x++) m[y][x]=0;
+  m[5][4]=3;
+  // Sub upper deck
+  for (let y=8;y<14;y++) for (let x=2;x<22;x++) m[y][x]=0;
+  m[8][6]=3;
+  m[9][10]=5; m[11][16]=5; m[10][4]=5;
+  m[8][20]=9; m[13][12]=9;
+  m[12][8]=13;
+  m[8][2]=11;
+  // Control room
+  for (let y=14;y<20;y++) for (let x=8;x<18;x++) m[y][x]=0;
+  m[14][12]=2;
+  m[16][12]=12; // Terminal
+  m[18][14]=5; m[15][10]=5;
+  // Torpedo bay
+  for (let y=20;y<26;y++) for (let x=2;x<12;x++) m[y][x]=0;
+  m[20][6]=3;
+  m[22][6]=8; // Objective: plant explosives
+  m[24][4]=5; m[21][10]=5;
+  m[20][2]=10; // Laser
+  // Engine room
+  for (let y=20;y<26;y++) for (let x=14;x<22;x++) m[y][x]=0;
+  m[20][18]=2;
+  m[23][18]=8; // Secondary: sabotage engine
+  m[22][16]=5;
+  m[25][20]=14; m[25][21]=14;
+  // Lower deck corridor
+  for (let y=14;y<21;y++) m[y][8]=0;
+  for (let y=14;y<21;y++) m[y][18]=0;
+  // Vents
+  for (let x=2;x<8;x++) m[14][x]=7;
+  // Escape
+  for (let y=26;y<30;y++) for (let x=8;x<16;x++) m[y][x]=0;
+  m[26][12]=3;
+  m[28][10]=5;
+  // Glass
+  m[14][8]=6; m[14][9]=6;
+})();
+
+// MISSION 6: High Roller (35x35) — Casino
+const MAP_6 = makeMap(35, 35, 1);
+(function() {
+  const m = MAP_6;
+  // Casino floor
+  for (let y=1;y<12;y++) for (let x=1;x<33;x++) m[y][x]=0;
+  m[1][2]=4;
+  m[3][10]=5; m[5][20]=5; m[8][28]=5; m[7][14]=5;
+  m[1][32]=9; m[11][16]=9; m[1][16]=9;
+  m[6][6]=13; m[9][24]=13;
+  m[11][30]=11;
+  // VIP lounge
+  for (let y=12;y<20;y++) for (let x=1;x<14;x++) m[y][x]=0;
+  m[12][7]=2;
+  m[14][4]=5; m[17][10]=5;
+  m[12][1]=9;
+  m[16][6]=12; // Terminal
+  m[18][12]=8; // Secondary: bug VIP room
+  // Back corridors
+  for (let y=12;y<20;y++) for (let x=16;x<20;x++) m[y][x]=0;
+  m[12][18]=3;
+  m[15][18]=5;
+  // Security center
+  for (let y=12;y<20;y++) for (let x=22;x<33;x++) m[y][x]=0;
+  m[12][26]=2;
+  m[14][28]=12; // Terminal
+  m[16][24]=5; m[18][30]=5;
+  m[12][32]=9;
+  m[19][22]=11;
+  // Vault corridor
+  for (let y=20;y<24;y++) for (let x=10;x<24;x++) m[y][x]=0;
+  m[20][16]=3;
+  m[21][12]=10; m[21][20]=10; // Lasers
+  m[22][14]=5; m[22][22]=5;
+  // Vault
+  for (let y=24;y<30;y++) for (let x=12;x<22;x++) m[y][x]=0;
+  m[24][16]=2; // Big locked door
+  m[27][16]=8; // Objective: vault heist
+  m[26][14]=5; m[28][20]=5;
+  m[24][12]=9; m[29][21]=9;
+  // Dark zone behind vault
+  for (let y=30;y<34;y++) for (let x=14;x<20;x++) m[y][x]=14;
+  m[30][16]=0;
+  // Vent from casino to back
+  for (let y=11;y<13;y++) for (let x=14;x<16;x++) m[y][x]=7;
+  // Glass
+  m[12][1]=6; m[12][2]=6; m[12][3]=6;
+})();
+
+// MISSION 7: Ghost Manor (30x30)
+const MAP_7 = makeMap(30, 30, 1);
+(function() {
+  const m = MAP_7;
+  // Garden approach
+  for (let y=1;y<6;y++) for (let x=1;x<12;x++) m[y][x]=14;
+  m[1][1]=4;
+  // Front entrance
+  for (let y=6;y<10;y++) for (let x=4;x<14;x++) m[y][x]=0;
+  m[6][8]=3;
+  m[7][10]=5;
+  m[6][4]=9;
+  // Grand hall
+  for (let y=10;y<18;y++) for (let x=2;x<16;x++) m[y][x]=0;
+  m[10][8]=3;
+  m[12][6]=5; m[14][12]=5; m[16][4]=5;
+  m[10][2]=9; m[17][14]=9;
+  m[13][10]=13;
+  m[10][15]=11;
+  // Library
+  for (let y=10;y<18;y++) for (let x=18;x<28;x++) m[y][x]=0;
+  m[12][18]=2;
+  m[14][22]=12; // Terminal
+  m[13][24]=5;
+  m[10][27]=9;
+  m[16][20]=8; // Secondary: find intel
+  // Upper corridor
+  for (let y=10;y<12;y++) for (let x=16;x<18;x++) m[y][x]=0;
+  // Basement
+  for (let y=18;y<26;y++) for (let x=4;x<24;x++) m[y][x]=0;
+  m[18][14]=3;
+  m[20][8]=5; m[22][16]=5; m[24][20]=5;
+  m[18][4]=10; m[18][22]=10;
+  m[21][12]=14; m[21][13]=14; m[22][12]=14; m[22][13]=14;
+  // Safe room (objective)
+  for (let y=22;y<26;y++) for (let x=8;x<16;x++) m[y][x]=0;
+  m[22][12]=2;
+  m[24][12]=8; // Objective: extract double agent
+  m[23][10]=5;
+  // Vent
+  for (let x=16;x<18;x++) m[18][x]=7;
+  // Escape
+  for (let y=26;y<29;y++) for (let x=20;x<28;x++) m[y][x]=0;
+  m[26][20]=3;
+  m[27][24]=5;
+})();
+
+// MISSION 8: Bunker Buster (35x30)
+const MAP_8 = makeMap(35, 30, 1);
+(function() {
+  const m = MAP_8;
+  // Surface approach
+  for (let y=1;y<5;y++) for (let x=1;x<10;x++) m[y][x]=14;
+  m[1][1]=4;
+  // Bunker entrance
+  for (let y=5;y<9;y++) for (let x=4;x<12;x++) m[y][x]=0;
+  m[5][8]=2;
+  m[6][6]=5;
+  m[5][4]=9;
+  // Main corridor
+  for (let y=9;y<12;y++) for (let x=2;x<30;x++) m[y][x]=0;
+  m[10][8]=5; m[10][16]=5; m[10][24]=5;
+  m[9][14]=9; m[9][22]=9;
+  m[11][28]=11;
+  // Barracks
+  for (let y=12;y<18;y++) for (let x=2;x<12;x++) m[y][x]=0;
+  m[12][6]=3;
+  m[14][4]=5; m[16][8]=5;
+  m[14][10]=13;
+  // Armory / weapons cache
+  for (let y=12;y<18;y++) for (let x=14;x<24;x++) m[y][x]=0;
+  m[12][18]=2;
+  m[15][18]=8; // Objective: destroy weapons cache
+  m[14][16]=5; m[16][22]=5;
+  m[12][14]=10; // Laser
+  // Command center
+  for (let y=12;y<18;y++) for (let x=26;x<33;x++) m[y][x]=0;
+  m[12][30]=2;
+  m[14][28]=12; // Terminal
+  m[16][30]=5;
+  m[12][32]=9;
+  // Lower level
+  for (let y=18;y<24;y++) for (let x=8;x<26;x++) m[y][x]=0;
+  m[18][16]=3;
+  m[20][12]=5; m[20][20]=5; m[22][16]=5;
+  m[18][8]=10; m[18][24]=10;
+  m[21][14]=14; m[21][15]=14;
+  // Secondary objective room
+  for (let y=24;y<28;y++) for (let x=12;x<22;x++) m[y][x]=0;
+  m[24][16]=2;
+  m[26][16]=8; // Secondary: steal plans
+  m[25][14]=5;
+  // Vent
+  for (let y=8;y<10;y++) m[y][12]=7;
+  for (let y=11;y<13;y++) m[y][26]=7;
+  // Glass
+  m[12][14]=6; m[12][15]=6;
+})();
+
+// MISSION 9: Terminal Velocity (40x30) — Airport
+const MAP_9 = makeMap(40, 30, 1);
+(function() {
+  const m = MAP_9;
+  // Terminal entrance
+  for (let y=1;y<8;y++) for (let x=1;x<18;x++) m[y][x]=0;
+  m[1][2]=4;
+  m[3][8]=5; m[5][14]=5;
+  m[1][16]=9; m[7][8]=9;
+  m[4][4]=13;
+  // Check-in area
+  for (let y=1;y<8;y++) for (let x=20;x<38;x++) m[y][x]=0;
+  m[3][18]=3; m[3][19]=3;
+  m[2][24]=5; m[5][30]=5; m[6][36]=5;
+  m[1][38]=9;
+  m[7][34]=11;
+  m[4][28]=8; // Objective: intercept courier
+  // Security checkpoint
+  for (let y=8;y<12;y++) for (let x=8;x<20;x++) m[y][x]=0;
+  m[8][14]=10; m[8][16]=10; // Lasers
+  m[9][12]=5; m[10][18]=5;
+  m[8][8]=9;
+  // Departure lounge
+  for (let y=12;y<22;y++) for (let x=1;x<18;x++) m[y][x]=0;
+  m[12][8]=3;
+  m[14][4]=5; m[17][12]=5; m[20][8]=5;
+  m[12][16]=9; m[21][2]=9;
+  m[16][14]=13; m[19][6]=13;
+  // Gate area
+  for (let y=12;y<22;y++) for (let x=20;x<38;x++) m[y][x]=0;
+  m[12][20]=2;
+  m[14][26]=5; m[18][32]=5; m[16][22]=5;
+  m[12][36]=9; m[21][28]=9;
+  m[15][30]=12; // Terminal
+  m[20][34]=8; // Secondary: plant tracker
+  m[12][38]=11;
+  // Back offices
+  for (let y=22;y<28;y++) for (let x=4;x<16;x++) m[y][x]=0;
+  m[22][10]=2;
+  m[24][8]=12; // Terminal
+  m[26][12]=5;
+  m[22][4]=14; m[23][4]=14; m[24][4]=14;
+  // Cargo area
+  for (let y=22;y<28;y++) for (let x=22;x<36;x++) m[y][x]=0;
+  m[22][28]=3;
+  m[24][26]=5; m[26][32]=5;
+  m[25][30]=8; // Secondary: sabotage cargo
+  m[22][34]=9;
+  // Vents
+  for (let x=18;x<20;x++) m[10][x]=7;
+  for (let y=8;y<10;y++) m[y][8]=7;
+  // Corridors
+  for (let y=7;y<9;y++) for (let x=14;x<16;x++) m[y][x]=0;
+  for (let y=21;y<23;y++) for (let x=10;x<12;x++) m[y][x]=0;
+  for (let y=21;y<23;y++) for (let x=28;x<30;x++) m[y][x]=0;
+  // Glass
+  m[8][8]=6; m[8][9]=6; m[8][10]=6;
+})();
+
+// MISSION 10: Shadow Protocol (45x45) — Enemy HQ, Final Mission
+const MAP_10 = makeMap(45, 45, 1);
+(function() {
+  const m = MAP_10;
+  // Insertion point
+  for (let y=1;y<6;y++) for (let x=1;x<8;x++) m[y][x]=14;
+  m[1][1]=4;
+  // Perimeter
+  for (let y=6;y<10;y++) for (let x=1;x<20;x++) m[y][x]=0;
+  m[7][6]=5; m[8][14]=5;
+  m[6][18]=9;
+  m[9][4]=13;
+  m[6][1]=11;
+  // Main building entrance
+  for (let y=10;y<14;y++) for (let x=6;x<18;x++) m[y][x]=0;
+  m[10][12]=2;
+  m[11][8]=5; m[12][16]=5;
+  m[10][6]=9;
+  // Operations center
+  for (let y=14;y<22;y++) for (let x=2;x<16;x++) m[y][x]=0;
+  m[14][8]=3;
+  m[16][4]=5; m[18][12]=5; m[20][8]=5;
+  m[14][2]=9; m[21][14]=9;
+  m[17][6]=13; m[19][10]=13;
+  m[14][15]=11;
+  m[16][10]=12; // Terminal
+  m[20][4]=8; // Objective: download intel
+  // East wing
+  for (let y=10;y<22;y++) for (let x=20;x<36;x++) m[y][x]=0;
+  m[12][20]=2;
+  m[11][24]=5; m[14][30]=5; m[18][26]=5; m[20][32]=5;
+  m[10][34]=9; m[21][22]=9;
+  m[16][28]=13;
+  m[14][32]=12; // Terminal
+  m[12][34]=10; m[18][20]=10;
+  // Commander's office
+  for (let y=14;y<18;y++) for (let x=36;x<43;x++) m[y][x]=0;
+  m[14][36]=2;
+  m[16][40]=8; // Objective: assassinate commander
+  m[15][38]=5; m[17][42]=5;
+  m[14][42]=9;
+  // Underground access
+  for (let y=22;y<26;y++) for (let x=8;x<16;x++) m[y][x]=0;
+  m[22][12]=3;
+  m[24][10]=5;
+  // Server farm
+  for (let y=26;y<34;y++) for (let x=4;x<20;x++) m[y][x]=0;
+  m[26][12]=2;
+  m[28][8]=5; m[30][16]=5; m[32][12]=5;
+  m[26][4]=9; m[33][18]=9;
+  m[29][10]=12; // Terminal
+  m[31][14]=8; // Objective: plant virus
+  m[26][18]=10; m[32][4]=10;
+  m[30][8]=14; m[30][9]=14; m[31][8]=14; m[31][9]=14;
+  // Weapons lab
+  for (let y=26;y<34;y++) for (let x=22;x<38;x++) m[y][x]=0;
+  m[26][28]=2;
+  m[28][26]=5; m[30][32]=5; m[32][28]=5;
+  m[26][36]=9; m[33][24]=9;
+  m[29][30]=12; // Terminal
+  m[31][34]=8; // Secondary: destroy prototype
+  m[26][22]=10;
+  // Escape tunnel
+  for (let y=34;y<42;y++) for (let x=16;x<28;x++) m[y][x]=0;
+  m[34][22]=3;
+  m[36][20]=5; m[38][24]=5; m[40][18]=5;
+  m[34][16]=9;
+  // Final room
+  for (let y=38;y<43;y++) for (let x=10;x<16;x++) m[y][x]=0;
+  m[38][12]=2;
+  m[40][12]=8; // Objective: upload data
+  m[39][14]=5;
+  // Vents
+  for (let x=16;x<20;x++) m[10][x]=7;
+  for (let y=22;y<24;y++) m[y][20]=7;
+  for (let y=24;y<27;y++) m[y][4]=7;
+  // Connect underground
+  for (let y=24;y<27;y++) m[y][12]=0;
+  for (let y=24;y<27;y++) m[y][28]=0;
+  for (let y=33;y<35;y++) m[y][22]=0;
+  for (let y=37;y<39;y++) m[y][12]=0;
+  // Glass
+  m[10][20]=6; m[10][21]=6;
+  m[26][22]=6; m[26][23]=6;
+})();
+
+const ALL_MAPS = [MAP_1, MAP_2, MAP_3, MAP_4, MAP_5, MAP_6, MAP_7, MAP_8, MAP_9, MAP_10];
+
+// ============================================================
+// MISSION DEFINITIONS
+// ============================================================
+const MISSIONS = [
+  {
+    id: 0, name: 'Embassy Infiltration', mapW: 30, mapH: 30,
+    briefing: 'Infiltrate the Krovian Embassy and retrieve classified documents from the ambassador\'s office. This is your first field operation, agent. Stay quiet.',
+    objectives: [
+      { type:'primary', desc:'Steal documents from ambassador\'s office', tileType:8, found:false },
+      { type:'secondary', desc:'Hack the server room terminal', tileType:12, found:false }
+    ],
+    parTime: 300,
+    theme: { sky0:'#08081a', sky1:'#141432', floor0:'#1a1a30', floor1:'#0a0a18', fog:{r:10,g:10,b:25}, wallBase:{r:90,g:88,b:105} }
+  },
+  {
+    id: 1, name: 'Lab Rat', mapW: 35, mapH: 35,
+    briefing: 'BioVex labs is developing an illegal bioweapon. Sabotage their research and steal the formula before it goes into production.',
+    objectives: [
+      { type:'primary', desc:'Sabotage research in Lab A', tileType:8, found:false },
+      { type:'primary', desc:'Steal formula from Lab B', tileType:8, found:false },
+      { type:'secondary', desc:'Collect bio sample from lower lab', tileType:8, found:false }
+    ],
+    parTime: 360,
+    theme: { sky0:'#081808', sky1:'#143014', floor0:'#1a321a', floor1:'#0a180a', fog:{r:8,g:25,b:10}, wallBase:{r:85,g:110,b:90} }
+  },
+  {
+    id: 2, name: 'Corporate Tower', mapW: 30, mapH: 40,
+    briefing: 'OmniCorp is funneling money to hostile nations. Plant a listening device in the CEO\'s office and steal the financial records.',
+    objectives: [
+      { type:'primary', desc:'Bug the CEO\'s office', tileType:8, found:false },
+      { type:'primary', desc:'Steal classified files', tileType:8, found:false },
+      { type:'secondary', desc:'Download server data', tileType:8, found:false }
+    ],
+    parTime: 420,
+    theme: { sky0:'#0a0c1e', sky1:'#161a38', floor0:'#222640', floor1:'#0e1020', fog:{r:10,g:12,b:28}, wallBase:{r:105,g:100,b:120} }
+  },
+  {
+    id: 3, name: 'The Fortress', mapW: 40, mapH: 40,
+    briefing: 'General Volkov is planning a coup. Infiltrate his fortress and neutralize him before he launches his attack. Maximum priority.',
+    objectives: [
+      { type:'primary', desc:'Eliminate General Volkov', tileType:8, found:false },
+      { type:'secondary', desc:'Steal weapons intelligence', tileType:8, found:false }
+    ],
+    parTime: 480,
+    theme: { sky0:'#180808', sky1:'#321414', floor0:'#30201a', floor1:'#180a08', fog:{r:25,g:10,b:8}, wallBase:{r:115,g:90,b:80} }
+  },
+  {
+    id: 4, name: 'Deep Six', mapW: 25, mapH: 35,
+    briefing: 'A stolen nuclear submarine is docked at a hidden base. Board the sub and plant explosives in the torpedo bay to scuttle it.',
+    objectives: [
+      { type:'primary', desc:'Plant explosives in torpedo bay', tileType:8, found:false },
+      { type:'secondary', desc:'Sabotage the engine room', tileType:8, found:false }
+    ],
+    parTime: 300,
+    theme: { sky0:'#080818', sky1:'#0e1830', floor0:'#162238', floor1:'#080c18', fog:{r:8,g:16,b:30}, wallBase:{r:75,g:95,b:120} }
+  },
+  {
+    id: 5, name: 'High Roller', mapW: 35, mapH: 35,
+    briefing: 'The Golden Serpent Casino is a front for arms dealing. Break into the vault and steal their transaction ledger. Big money, big security.',
+    objectives: [
+      { type:'secondary', desc:'Bug the VIP lounge', tileType:8, found:false },
+      { type:'primary', desc:'Crack the casino vault', tileType:8, found:false }
+    ],
+    parTime: 360,
+    theme: { sky0:'#1e0c08', sky1:'#381e0e', floor0:'#38281a', floor1:'#1e0e08', fog:{r:28,g:14,b:8}, wallBase:{r:130,g:100,b:70} }
+  },
+  {
+    id: 6, name: 'Ghost Manor', mapW: 30, mapH: 30,
+    briefing: 'Our double agent is trapped in an old estate being used as a safehouse by the enemy. Extract them alive from the basement.',
+    objectives: [
+      { type:'secondary', desc:'Find hidden intel in library', tileType:8, found:false },
+      { type:'primary', desc:'Extract the double agent', tileType:8, found:false }
+    ],
+    parTime: 300,
+    theme: { sky0:'#0c0a10', sky1:'#1a1826', floor0:'#201e28', floor1:'#0c0a12', fog:{r:14,g:12,b:18}, wallBase:{r:95,g:85,b:100} }
+  },
+  {
+    id: 7, name: 'Bunker Buster', mapW: 35, mapH: 30,
+    briefing: 'An underground bunker houses a weapons cache destined for terrorist cells. Destroy it and retrieve the supply chain documents.',
+    objectives: [
+      { type:'primary', desc:'Destroy the weapons cache', tileType:8, found:false },
+      { type:'secondary', desc:'Steal supply chain plans', tileType:8, found:false }
+    ],
+    parTime: 360,
+    theme: { sky0:'#100c08', sky1:'#241a12', floor0:'#28201a', floor1:'#100c08', fog:{r:20,g:14,b:10}, wallBase:{r:110,g:95,b:80} }
+  },
+  {
+    id: 8, name: 'Terminal Velocity', mapW: 40, mapH: 30,
+    briefing: 'A courier carrying stolen launch codes is transiting through the international airport. Intercept the package before the flight departs.',
+    objectives: [
+      { type:'primary', desc:'Intercept the courier\'s package', tileType:8, found:false },
+      { type:'secondary', desc:'Plant GPS tracker', tileType:8, found:false },
+      { type:'secondary', desc:'Sabotage cargo shipment', tileType:8, found:false }
+    ],
+    parTime: 420,
+    theme: { sky0:'#0c1018', sky1:'#182030', floor0:'#222e38', floor1:'#0c1018', fog:{r:12,g:16,b:24}, wallBase:{r:100,g:108,b:120} }
+  },
+  {
+    id: 9, name: 'Shadow Protocol', mapW: 45, mapH: 45,
+    briefing: 'The Obsidian Syndicate\'s headquarters has been located. This is it, agent. Infiltrate, download their entire network, eliminate the commander, plant the virus, and get out. The fate of the free world depends on you.',
+    objectives: [
+      { type:'primary', desc:'Eliminate the commander', tileType:8, found:false },
+      { type:'primary', desc:'Download intelligence data', tileType:8, found:false },
+      { type:'primary', desc:'Plant network virus', tileType:8, found:false },
+      { type:'secondary', desc:'Destroy weapon prototype', tileType:8, found:false },
+      { type:'primary', desc:'Upload data at extraction', tileType:8, found:false }
+    ],
+    parTime: 600,
+    theme: { sky0:'#080808', sky1:'#141414', floor0:'#1c1c1c', floor1:'#0a0a0a', fog:{r:10,g:10,b:10}, wallBase:{r:80,g:80,b:85} }
+  }
+];
+
+// Active mission data
+let currentMap = null;
+let MAP_W = 30, MAP_H = 30;
+let guards = [];
+let cameras = [];
+let laserPositions = [];
+let alarmPanels = [];
+let terminalPositions = [];
+let objectivePositions = [];
+let hidingSpots = [];
+let darkZones = [];
+let doorPositions = [];
+let glassPositions = [];
+let ventPositions = [];
+let zBuffer = new Float64Array(RAYS);
+
+// Rebuild zBuffer on resize
+const _origResize = resizeCanvas;
+resizeCanvas = function() {
+  _origResize();
+  zBuffer = new Float64Array(RAYS);
+};
+
+// ============================================================
+// GUARD AI
+// ============================================================
+function createGuard(x, y, type, patrolPoints) {
+  return {
+    x: x + 0.5, y: y + 0.5,
+    angle: Math.random() * Math.PI * 2,
+    type: type || 'patrol', // patrol, heavy, sniper, elite
+    state: 'PATROL', // PATROL, SUSPICIOUS, ALERT, COMBAT, SEARCH, RETURN
+    stateTimer: 0,
+    hp: type === 'heavy' ? 200 : (type === 'elite' ? 120 : 100),
+    maxHp: type === 'heavy' ? 200 : (type === 'elite' ? 120 : 100),
+    alive: true,
+    sleeping: false,
+    sleepTimer: 0,
+    patrolPoints: patrolPoints || [{x: x+0.5, y: y+0.5}],
+    patrolIndex: 0,
+    lastKnownX: 0, lastKnownY: 0,
+    fov: type === 'sniper' ? Math.PI/3 : (type === 'elite' ? Math.PI/2.5 : Math.PI/3),
+    viewDist: type === 'sniper' ? 18 : (type === 'elite' ? 12 : 10),
+    speed: type === 'heavy' ? 1.5 : (type === 'elite' ? 3.5 : 2.5),
+    shootCooldown: 0,
+    shootRate: type === 'sniper' ? 2.0 : (type === 'heavy' ? 0.3 : 0.5),
+    damage: type === 'sniper' ? 40 : (type === 'heavy' ? 15 : 10),
+    noise: type === 'sniper' ? 30 : 15,
+    alertIcon: '',
+    alertIconTimer: 0,
+    searchOriginX: 0, searchOriginY: 0,
+    returnTarget: null
+  };
+}
+
+// ============================================================
+// CAMERA SYSTEM
+// ============================================================
+function createCamera(x, y) {
+  return {
+    x: x + 0.5, y: y + 0.5,
+    angle: 0,
+    sweepDir: 1,
+    sweepSpeed: 0.5, // rad/s
+    fov: Math.PI / 3,
+    range: 8,
+    detected: false
+  };
+}
+
+// ============================================================
+// MISSION INITIALIZATION
+// ============================================================
+function initMission(missionIndex) {
+  const mission = MISSIONS[missionIndex];
+  // Deep copy the map so we can modify tiles without affecting the original
+  currentMap = ALL_MAPS[missionIndex].map(row => [...row]);
+  MAP_W = mission.mapW;
+  MAP_H = mission.mapH;
+  STATE.currentMission = missionIndex;
+  STATE.phase = 'playing';
+  STATE.missionTime = 0;
+  STATE.alertLevel = 'GREEN';
+  STATE.alertTimer = 0;
+  STATE.noiseLevel = 0;
+  STATE.everDetected = false;
+  STATE.everRed = false;
+  STATE.killCount = 0;
+  STATE.knockoutCount = 0;
+  STATE.objectivesCompleted = [];
+  STATE.allObjectives = mission.objectives.map(o => ({...o, found: false}));
+  STATE.disguiseTimer = 0;
+  STATE.smokeEffects = [];
+  STATE.empEffects = [];
+  STATE.interacting = false;
+  STATE.interactProgress = 0;
+  STATE.doors = {};
+  STATE.disabledCameras = {};
+  STATE.disabledLasers = {};
+  STATE.disabledAlarms = {};
+  STATE.hackedTerminals = {};
+  STATE.pickedUpItems = {};
+  STATE.hiddenBodies = [];
+
+  // Reset player
+  player.alive = true;
+  player.hp = SAVE.upgrades.includes('med_training') ? 125 : 100;
+  player.maxHp = SAVE.upgrades.includes('med_training') ? 125 : 100;
+  player.crouching = false;
+  player.sprinting = false;
+  player.shootCooldown = 0;
+  player.reloading = false;
+  player.reloadTimer = 0;
+  player.noclip = false;
+  player.speedHack = false;
+
+  // Setup loadout
+  player.weapons = ['knife'];
+  if (SAVE.loadout.primary && SAVE.loadout.primary !== 'knife') player.weapons.push(SAVE.loadout.primary);
+  else player.weapons.push('silenced_pistol');
+  player.weaponIndex = 1;
+  player.ammo = {};
+  for (const wk of player.weapons) {
+    const w = WEAPONS[wk];
+    if (w.mag > 0) {
+      let mag = w.mag;
+      let res = w.reserve;
+      if (SAVE.upgrades.includes('extended_mag')) { mag = Math.floor(mag * 1.5); }
+      player.ammo[wk] = { current: mag, reserve: res, mag: mag };
+    }
+  }
+
+  // Setup gadgets
+  player.gadgets = ['lockpick', 'hacking', 'disguise', 'smoke', 'emp'];
+  player.gadgetIndex = 0;
+  player.gadgetUses = {
+    lockpick: 99,
+    hacking: 99,
+    disguise: 3 + (SAVE.upgrades.includes('extra_disguise') ? 1 : 0),
+    smoke: 2 + (SAVE.upgrades.includes('extra_smoke') ? 1 : 0),
+    emp: 2 + (SAVE.upgrades.includes('extra_emp') ? 1 : 0)
+  };
+
+  // Scan map for entities
+  guards = [];
+  cameras = [];
+  laserPositions = [];
+  alarmPanels = [];
+  terminalPositions = [];
+  objectivePositions = [];
+  hidingSpots = [];
+  darkZones = [];
+  doorPositions = [];
+  glassPositions = [];
+  ventPositions = [];
+
+  let objIdx = 0;
+  for (let y = 0; y < MAP_H; y++) {
+    for (let x = 0; x < MAP_W; x++) {
+      const t = currentMap[y][x];
+      if (t === 4) { player.x = x + 0.5; player.y = y + 0.5; player.angle = 0; }
+      if (t === 5) {
+        // Determine guard type based on mission difficulty
+        const types = ['patrol', 'patrol', 'patrol', 'heavy', 'elite', 'sniper'];
+        const typeIdx = Math.min(types.length - 1, Math.floor(Math.random() * (1 + missionIndex / 3)));
+        const gt = types[typeIdx];
+        // Generate simple patrol: wander near spawn
+        const pts = [{x: x+0.5, y: y+0.5}];
+        // Add 2-4 patrol points near spawn
+        for (let p = 0; p < 2 + Math.floor(Math.random() * 3); p++) {
+          let px = x + Math.floor(Math.random() * 7) - 3;
+          let py = y + Math.floor(Math.random() * 7) - 3;
+          px = Math.max(1, Math.min(MAP_W-2, px));
+          py = Math.max(1, Math.min(MAP_H-2, py));
+          const ptile = currentMap[py][px];
+          // Accept floor, dark zone, and tiles that will be converted to floor
+          if (ptile === 0 || ptile === 14 || ptile === 4 || ptile === 5 || ptile === 8 || ptile === 10 || ptile === 11 || ptile === 12 || ptile === 13) {
+            pts.push({x: px+0.5, y: py+0.5});
+          }
+        }
+        guards.push(createGuard(x, y, gt, pts));
+      }
+      if (t === 9) cameras.push(createCamera(x, y));
+      if (t === 10) laserPositions.push({x, y, active: true});
+      if (t === 11) alarmPanels.push({x, y, active: true});
+      if (t === 12) terminalPositions.push({x, y});
+      if (t === 8) { objectivePositions.push({x, y, objIndex: objIdx}); objIdx++; }
+      if (t === 13) hidingSpots.push({x, y});
+      if (t === 14) darkZones.push({x, y});
+      if (t === 2) { doorPositions.push({x, y}); STATE.doors[x+','+y] = 'locked'; }
+      if (t === 3) { doorPositions.push({x, y}); STATE.doors[x+','+y] = 'closed'; }
+      if (t === 6) glassPositions.push({x, y, broken: false});
+      if (t === 7) ventPositions.push({x, y});
+    }
+  }
+
+  // Convert special tiles to floor after scanning entities
+  for (let y = 0; y < MAP_H; y++) {
+    for (let x = 0; x < MAP_W; x++) {
+      const t = currentMap[y][x];
+      // Player spawn, guard spawn -> floor
+      if (t === 4 || t === 5) currentMap[y][x] = 0;
+      // Objectives, terminals, alarm panels, hiding spots -> floor (walkable)
+      if (t === 8 || t === 12 || t === 11 || t === 13) currentMap[y][x] = 0;
+      // Camera tiles -> wall (cameras mounted on walls)
+      if (t === 9) currentMap[y][x] = 1;
+      // Laser tiles -> floor (laser positions tracked separately)
+      if (t === 10) currentMap[y][x] = 0;
+      // Dark zones stay as 14 (walkable, used for darkness check)
+      // Vents stay as 7 (walkable when crouching)
+      // Doors stay as 2/3
+      // Glass stays as 6
+    }
+  }
+
+  // Limit objectives to available ones
+  while (STATE.allObjectives.length > objectivePositions.length) {
+    STATE.allObjectives.pop();
+  }
+
+  // Show game — hide all menus and stop animated background
+  document.getElementById('game-container').style.display = 'block';
+  document.getElementById('title-screen').style.display = 'none';
+  document.getElementById('mission-select').style.display = 'none';
+  document.getElementById('briefing-screen').style.display = 'none';
+  document.getElementById('title-bg-canvas').style.display = 'none';
+  document.getElementById('death-screen').style.display = 'none';
+  document.getElementById('mission-complete').style.display = 'none';
+  document.getElementById('pause-menu').style.display = 'none';
+
+  canvas.requestPointerLock();
+  updateHUD();
+  SAVE.stats.missionsPlayed++;
+  saveToDisk();
+}
+
+// ============================================================
+// MAP HELPERS
+// ============================================================
+function getTile(x, y) {
+  const mx = Math.floor(x), my = Math.floor(y);
+  if (mx < 0 || mx >= MAP_W || my < 0 || my >= MAP_H) return 1;
+  return currentMap[my][mx];
+}
+
+function isWall(x, y) {
+  const mx = Math.floor(x), my = Math.floor(y);
+  if (mx < 0 || mx >= MAP_W || my < 0 || my >= MAP_H) return true;
+  const t = currentMap[my][mx];
+  if (t === 1) return true;
+  // Glass that isn't broken
+  if (t === 6) {
+    const gp = glassPositions.find(g => g.x === mx && g.y === my);
+    if (gp && !gp.broken) return true;
+  }
+  // Closed/locked doors
+  if (t === 2 || t === 3) {
+    const dk = mx + ',' + my;
+    const ds = STATE.doors[dk];
+    if (ds === 'locked' || ds === 'closed') return true;
+  }
+  // Active lasers block? No, lasers don't block movement, they detect
+  return false;
+}
+
+function isWalkable(x, y) {
+  if (player.noclip) return true;
+  return !isWall(x, y);
+}
+
+function isDarkZone(x, y) {
+  const mx = Math.floor(x), my = Math.floor(y);
+  return currentMap[my] && currentMap[my][mx] === 14;
+}
+
+function isInSmoke(x, y) {
+  for (const s of STATE.smokeEffects) {
+    if (Math.hypot(x - s.x, y - s.y) < s.radius) return true;
+  }
+  return false;
+}
+
+function isEMPActive(x, y) {
+  for (const e of STATE.empEffects) {
+    if (Math.hypot(x - e.x, y - e.y) < e.radius) return true;
+  }
+  return false;
+}
+
+// ============================================================
+// RAYCASTING ENGINE (DDA, adapted from HAVOC)
+// ============================================================
+function castRay(ox, oy, angle) {
+  const sin = Math.sin(angle), cos = Math.cos(angle);
+  const dx = cos === 0 ? 1e-10 : cos, dy = sin === 0 ? 1e-10 : sin;
+  let mapX = Math.floor(ox), mapY = Math.floor(oy);
+  const stepX = dx > 0 ? 1 : -1, stepY = dy > 0 ? 1 : -1;
+  let tMaxX = dx > 0 ? (mapX + 1 - ox) / dx : (ox - mapX) / (-dx);
+  let tMaxY = dy > 0 ? (mapY + 1 - oy) / dy : (oy - mapY) / (-dy);
+  if (!isFinite(tMaxX)) tMaxX = 1e10;
+  if (!isFinite(tMaxY)) tMaxY = 1e10;
+  let tDeltaX = Math.abs(1 / dx), tDeltaY = Math.abs(1 / dy);
+  if (!isFinite(tDeltaX)) tDeltaX = 999;
+  if (!isFinite(tDeltaY)) tDeltaY = 999;
+  let side = 0;
+  for (let i = 0; i < 100; i++) {
+    if (tMaxX < tMaxY) {
+      tMaxX += tDeltaX;
+      mapX += stepX;
+      side = 0;
+    } else {
+      tMaxY += tDeltaY;
+      mapY += stepY;
+      side = 1;
+    }
+    if (mapX < 0 || mapX >= MAP_W || mapY < 0 || mapY >= MAP_H) break;
+    const tile = currentMap[mapY][mapX];
+    // Walls
+    if (tile === 1) {
+      let dist = side === 0 ? (mapX - ox + (1 - stepX) / 2) / dx : (mapY - oy + (1 - stepY) / 2) / dy;
+      return { dist: Math.max(dist, 0.01), side, mapX, mapY, tile: 1 };
+    }
+    // Glass (unbroken)
+    if (tile === 6) {
+      const gp = glassPositions.find(g => g.x === mapX && g.y === mapY);
+      if (gp && !gp.broken) {
+        let dist = side === 0 ? (mapX - ox + (1 - stepX) / 2) / dx : (mapY - oy + (1 - stepY) / 2) / dy;
+        return { dist: Math.max(dist, 0.01), side, mapX, mapY, tile: 6 };
+      }
+    }
+    // Closed doors
+    if (tile === 2 || tile === 3) {
+      const dk = mapX + ',' + mapY;
+      const ds = STATE.doors[dk];
+      if (ds === 'locked' || ds === 'closed') {
+        let dist = side === 0 ? (mapX - ox + (1 - stepX) / 2) / dx : (mapY - oy + (1 - stepY) / 2) / dy;
+        return { dist: Math.max(dist, 0.01), side, mapX, mapY, tile: tile };
+      }
+    }
+    // Smoke
+    for (const s of STATE.smokeEffects) {
+      const px = mapX + 0.5, py = mapY + 0.5;
+      if (Math.hypot(px - s.x, py - s.y) < s.radius) {
+        let dist = side === 0 ? (mapX - ox + (1 - stepX) / 2) / dx : (mapY - oy + (1 - stepY) / 2) / dy;
+        return { dist: Math.max(dist, 0.01), side: 2, mapX, mapY, tile: 99 };
+      }
+    }
+  }
+  return { dist: 100, side: 0, mapX: 0, mapY: 0, tile: 0 };
+}
+
+// Line of sight check (for guards, no smoke blocking)
+function hasLOS(x1, y1, x2, y2) {
+  const dist = Math.hypot(x2-x1, y2-y1);
+  if (dist < 0.1) return true;
+  const steps = Math.ceil(dist * 4);
+  for (let i = 1; i < steps; i++) {
+    const t = i / steps;
+    const cx = x1 + (x2 - x1) * t;
+    const cy = y1 + (y2 - y1) * t;
+    if (isWall(cx, cy)) return false;
+    // Smoke blocks LOS
+    if (isInSmoke(cx, cy)) return false;
+  }
+  return true;
+}
+
+// ============================================================
+// RENDER ENGINE
+// ============================================================
+function getWallColor(tile, mapX, mapY, side, theme) {
+  const wb = theme.wallBase;
+  // Create varied texture using position hash
+  const posHash = ((mapX * 7 + mapY * 13) & 0xFF) / 255;
+  const posHash2 = ((mapX * 31 + mapY * 17 + 127) & 0xFF) / 255;
+  const v = Math.floor(posHash * 20) - 10;
+  const stripe = ((mapX + mapY) % 4 === 0) ? 8 : 0;
+
+  if (tile === 1) {
+    // Determine wall material based on position and mission theme
+    const missionId = STATE.currentMission;
+    // Create visual zones: walls near edges = concrete, interior = varied
+    const edgeDist = Math.min(mapX, mapY, MAP_W - mapX - 1, MAP_H - mapY - 1);
+
+    if (edgeDist <= 2) {
+      // Exterior/perimeter walls: heavy concrete/stone
+      const br = 15 + Math.floor(posHash * 12);
+      return { r: wb.r - 20 + v + br, g: wb.g - 25 + v + br, b: wb.b - 15 + v + br };
+    }
+
+    // Interior walls with panel/brick texture
+    const panelH = (mapY % 3 === 0) ? 6 : 0; // Horizontal panel lines
+    const panelV = (mapX % 5 === 0) ? 4 : 0; // Vertical panel lines
+    const brickPattern = ((mapX + (mapY % 2) * 2) % 4 === 0 && mapY % 2 === 0) ? 10 : 0;
+
+    // Mission-specific wall tinting
+    let r = wb.r + v + stripe + panelH - brickPattern;
+    let g = wb.g + v + stripe + panelV - brickPattern;
+    let b = wb.b + v + stripe - brickPattern;
+
+    // Add baseboards (darker at bottom of walls when side=1)
+    if (side === 1 && posHash2 < 0.3) {
+      r -= 15; g -= 15; b -= 10;
+    }
+
+    return { r: Math.max(30, r), g: Math.max(30, g), b: Math.max(30, b) };
+  }
+
+  if (tile === 2) {
+    // Locked door: reinforced steel with red accent
+    const doorV = Math.floor(posHash * 10) - 5;
+    return { r: 110 + doorV, g: 55 + doorV, b: 25 + doorV };
+  }
+  if (tile === 3) {
+    // Unlocked door: wood with green handle hint
+    const dk = mapX + ',' + mapY;
+    const ds = STATE.doors[dk];
+    if (ds === 'open') return { r: 50, g: 90, b: 50 }; // Shouldn't render but just in case
+    return { r: 75 + v, g: 110 + v, b: 70 + v };
+  }
+  if (tile === 6) {
+    // Glass: cyan tinted, semi-transparent look
+    const glint = Math.floor(Math.sin(mapX * 2.5 + mapY * 1.7) * 20);
+    return { r: 130 + glint, g: 195 + glint, b: 215 + glint };
+  }
+  if (tile === 99) {
+    // Smoke: swirling gray
+    const sw = Math.floor(Math.sin(Date.now() / 300 + mapX + mapY) * 20);
+    return { r: 160 + sw, g: 165 + sw, b: 170 + sw };
+  }
+  return { r: wb.r, g: wb.g, b: wb.b };
+}
+
+function render() {
+  if (!currentMap) return;
+  const mission = MISSIONS[STATE.currentMission];
+  const theme = mission.theme;
+
+  // === CEILING — simple gradient (fast) ===
+  const grad = ctx.createLinearGradient(0, 0, 0, H / 2);
+  grad.addColorStop(0, theme.sky0);
+  grad.addColorStop(0.7, theme.sky1);
+  grad.addColorStop(1, theme.sky1);
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, H / 2);
+
+  // === FLOOR — multi-stop gradient for depth (fast, no pixel manipulation) ===
+  const fgrad = ctx.createLinearGradient(0, H / 2, 0, H);
+  fgrad.addColorStop(0, theme.floor0);
+  fgrad.addColorStop(0.3, theme.floor1);
+  fgrad.addColorStop(1, theme.floor1);
+  ctx.fillStyle = fgrad;
+  ctx.fillRect(0, H / 2, W, H / 2);
+
+  const halfFov = FOV / 2;
+  const stripW = W / RAYS;
+
+  for (let i = 0; i < RAYS; i++) {
+    const rayAngle = player.angle - halfFov + (i / RAYS) * FOV;
+    const hit = castRay(player.x, player.y, rayAngle);
+    let corrDist = hit.dist * Math.cos(rayAngle - player.angle);
+    corrDist = (isFinite(corrDist) && corrDist > 0.01) ? corrDist : 0.01;
+    zBuffer[i] = corrDist;
+
+    const lineH = Math.min(H * 3, H / corrDist);
+    const drawStart = (H - lineH) / 2;
+
+    const wc = getWallColor(hit.tile, hit.mapX, hit.mapY, hit.side, theme);
+    let r = wc.r, g = wc.g, b = wc.b;
+
+    // Dark zone tint: check if wall is adjacent to a dark zone
+    let nearDark = false;
+    for (let dy2 = -1; dy2 <= 1; dy2++) {
+      for (let dx2 = -1; dx2 <= 1; dx2++) {
+        const ny2 = hit.mapY + dy2, nx2 = hit.mapX + dx2;
+        if (ny2 >= 0 && ny2 < MAP_H && nx2 >= 0 && nx2 < MAP_W && currentMap[ny2][nx2] === 14) {
+          nearDark = true; break;
+        }
+      }
+      if (nearDark) break;
+    }
+    if (nearDark) {
+      r = Math.floor(r * 0.35); g = Math.floor(g * 0.35); b = Math.floor(b * 0.35);
+    }
+
+    // Wall side shading (N/S vs E/W like Wolfenstein)
+    const shade = hit.side === 1 ? 0.65 : 1.0;
+
+    // Exponential fog instead of linear
+    const expFogFactor = 1 - Math.exp(-corrDist * 0.08);
+    const distShade = Math.max(0.1, 1 - corrDist / 22);
+
+    // Flashlight effect: walls directly in front are brighter, sides are dimmer
+    const rayOffset = Math.abs(i - RAYS / 2) / (RAYS / 2);
+    const flashlight = Math.max(0.5, 1.0 - rayOffset * 0.6);
+
+    const finalMult = shade * distShade * flashlight;
+    const fog = theme.fog;
+    r = Math.max(0, Math.min(255, Math.floor(r * finalMult * (1 - expFogFactor) + fog.r * expFogFactor)));
+    g = Math.max(0, Math.min(255, Math.floor(g * finalMult * (1 - expFogFactor) + fog.g * expFogFactor)));
+    b = Math.max(0, Math.min(255, Math.floor(b * finalMult * (1 - expFogFactor) + fog.b * expFogFactor)));
+
+    // Vertical texture: subtle sin-based stripe pattern on walls
+    r = safeNum(r, 0); g = safeNum(g, 0); b = safeNum(b, 0);
+
+    // Draw wall strip with per-pixel vertical texture
+    const ds = Math.floor(safeNum(drawStart, 0));
+    const lh = Math.floor(safeNum(lineH, 1));
+    const sw = Math.ceil(stripW + 1);
+
+    // Draw wall strip (single fillRect — fast)
+    const sx = Math.floor(i * stripW);
+    ctx.fillStyle = `rgb(${r},${g},${b})`;
+    ctx.fillRect(sx, ds, sw, lh);
+
+    // Subtle baseboard darkening at bottom of wall (single strip)
+    if (lh > 20) {
+      const br = Math.max(0, r - 25), bg = Math.max(0, g - 25), bb = Math.max(0, b - 25);
+      ctx.fillStyle = `rgb(${br},${bg},${bb})`;
+      ctx.fillRect(sx, ds + lh - Math.min(6, lh * 0.05), sw, Math.min(6, lh * 0.05));
+    }
+  }
+
+  // Render sprites (guards, objectives, cameras)
+  renderSprites();
+  // Render weapon view
+  renderWeaponView();
+  // Render laser beams on screen (simple red lines at laser positions)
+  renderLasers();
+}
+
+// ============================================================
+// SPRITE RENDERING
+// ============================================================
+function renderSprites() {
+  const sprites = [];
+
+  // Guards
+  for (const g of guards) {
+    if (!g.alive && !g.sleeping) continue;
+    const dx = g.x - player.x, dy = g.y - player.y;
+    const dist = Math.hypot(dx, dy);
+    const angle = Math.atan2(dy, dx) - player.angle;
+    let normAngle = angle;
+    while (normAngle > Math.PI) normAngle -= Math.PI * 2;
+    while (normAngle < -Math.PI) normAngle += Math.PI * 2;
+    if (Math.abs(normAngle) < FOV / 2 + 0.1) {
+      let color = g.sleeping ? '#6666aa' : (g.state === 'COMBAT' ? '#ff3333' : (g.state === 'SUSPICIOUS' || g.state === 'ALERT' ? '#ffaa00' : '#ff6644'));
+      sprites.push({ x: g.x, y: g.y, dist, angle: normAngle, color, type: 'guard', entity: g });
+    }
+  }
+
+  // Objectives
+  for (let i = 0; i < objectivePositions.length; i++) {
+    const op = objectivePositions[i];
+    if (STATE.allObjectives[i] && STATE.allObjectives[i].found) continue;
+    const dx = (op.x + 0.5) - player.x, dy = (op.y + 0.5) - player.y;
+    const dist = Math.hypot(dx, dy);
+    const angle = Math.atan2(dy, dx) - player.angle;
+    let normAngle = angle;
+    while (normAngle > Math.PI) normAngle -= Math.PI * 2;
+    while (normAngle < -Math.PI) normAngle += Math.PI * 2;
+    if (Math.abs(normAngle) < FOV / 2 + 0.1) {
+      sprites.push({ x: op.x + 0.5, y: op.y + 0.5, dist, angle: normAngle, color: '#f5c842', type: 'objective' });
+    }
+  }
+
+  // Cameras
+  for (let i = 0; i < cameras.length; i++) {
+    const cam = cameras[i];
+    if (STATE.disabledCameras[i]) continue;
+    const dx = cam.x - player.x, dy = cam.y - player.y;
+    const dist = Math.hypot(dx, dy);
+    const angle = Math.atan2(dy, dx) - player.angle;
+    let normAngle = angle;
+    while (normAngle > Math.PI) normAngle -= Math.PI * 2;
+    while (normAngle < -Math.PI) normAngle += Math.PI * 2;
+    if (Math.abs(normAngle) < FOV / 2 + 0.1) {
+      sprites.push({ x: cam.x, y: cam.y, dist, angle: normAngle, color: '#ff0000', type: 'camera' });
+    }
+  }
+
+  // Sort back to front
+  sprites.sort((a, b) => b.dist - a.dist);
+
+  for (const sp of sprites) {
+    const screenX = (W / 2) + (sp.angle / (FOV / 2)) * (W / 2);
+    const sprH = Math.min(H * 2, H / sp.dist);
+    const sprW = sprH * 0.5;
+    const drawY = (H - sprH) / 2;
+
+    // Check z-buffer
+    const stripIdx = Math.floor(screenX / (W / RAYS));
+    if (stripIdx < 0 || stripIdx >= RAYS) continue;
+    if (sp.dist > zBuffer[stripIdx] + 0.5) continue;
+
+    ctx.save();
+    if (sp.type === 'guard') {
+      const g = sp.entity;
+      // Draw guard body
+      const bodyW = sprW * 0.6;
+      const bodyH = sprH * 0.7;
+
+      // Red glow for combat guards
+      if (g.state === 'COMBAT' && !g.sleeping) {
+        const glowPulse = 0.15 + Math.sin(Date.now() / 150) * 0.08;
+        ctx.globalAlpha = glowPulse;
+        ctx.fillStyle = '#ff0000';
+        ctx.beginPath();
+        ctx.arc(screenX, drawY + sprH * 0.4, sprW * 0.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.fillStyle = sp.color;
+      ctx.globalAlpha = g.sleeping ? 0.5 : 0.9;
+      // Body rectangle
+      ctx.fillRect(screenX - bodyW/2, drawY + sprH * 0.15, bodyW, bodyH);
+      // Head circle
+      ctx.beginPath();
+      ctx.arc(screenX, drawY + sprH * 0.1, sprW * 0.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Alert icon
+      if (g.alertIconTimer > 0) {
+        ctx.globalAlpha = 1;
+        ctx.font = `${Math.max(14, sprH * 0.25)}px Orbitron, sans-serif`;
+        ctx.textAlign = 'center';
+        if (g.state === 'SUSPICIOUS') {
+          ctx.fillStyle = '#ffcc00';
+          ctx.fillText('?', screenX, drawY - 4);
+        } else if (g.state === 'ALERT' || g.state === 'COMBAT') {
+          ctx.fillStyle = '#ff3333';
+          ctx.fillText('!', screenX, drawY - 4);
+        }
+      }
+    } else if (sp.type === 'objective') {
+      // Pulsing diamond
+      const pulse = 0.7 + Math.sin(Date.now() / 300) * 0.3;
+      ctx.globalAlpha = pulse;
+      ctx.fillStyle = sp.color;
+      const sz = Math.max(6, sprW * 0.4);
+      ctx.save();
+      ctx.translate(screenX, drawY + sprH / 2);
+      ctx.rotate(Math.PI / 4);
+      ctx.fillRect(-sz/2, -sz/2, sz, sz);
+      ctx.restore();
+    } else if (sp.type === 'camera') {
+      // Red camera box
+      ctx.fillStyle = '#ff0000';
+      ctx.globalAlpha = 0.8;
+      const sz = Math.max(4, sprW * 0.3);
+      ctx.fillRect(screenX - sz/2, drawY + sprH * 0.3, sz, sz);
+      // Lens
+      ctx.fillStyle = '#ff4444';
+      ctx.beginPath();
+      ctx.arc(screenX, drawY + sprH * 0.3 + sz/2, sz * 0.3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+}
+
+// ============================================================
+// WEAPON VIEW RENDERING
+// ============================================================
+function renderWeaponView() {
+  const wk = player.weapons[player.weaponIndex];
+  const w = WEAPONS[wk];
+  if (!w) return;
+
+  ctx.save();
+  // Weapon bob based on movement
+  const moving = keys['KeyW'] || keys['KeyS'] || keys['KeyA'] || keys['KeyD'];
+  const bobX = moving ? Math.sin(Date.now() / 150) * 8 : 0;
+  const bobY = moving ? Math.abs(Math.cos(Date.now() / 150)) * 5 : 0;
+
+  const baseX = W * 0.65 + bobX;
+  const baseY = H * 0.6 + bobY;
+
+  // Shoot recoil
+  const recoil = player.shootCooldown > 0 ? Math.max(0, player.shootCooldown * 20) : 0;
+
+  if (w.melee) {
+    // Knife
+    ctx.fillStyle = '#888';
+    ctx.fillRect(baseX + 30, baseY - 60 + recoil * 3, 8, 50);
+    ctx.fillStyle = '#555';
+    ctx.fillRect(baseX + 25, baseY - 10 + recoil * 3, 18, 25);
+  } else {
+    // Gun body
+    ctx.fillStyle = '#444';
+    ctx.fillRect(baseX, baseY - 20 - recoil, 80, 20);
+    // Barrel
+    ctx.fillStyle = '#333';
+    ctx.fillRect(baseX + 60, baseY - 18 - recoil, 40, 10);
+    // Handle
+    ctx.fillStyle = '#555';
+    ctx.fillRect(baseX + 10, baseY - recoil, 20, 35);
+    // Magazine
+    ctx.fillStyle = '#3a3a3a';
+    ctx.fillRect(baseX + 25, baseY + 5 - recoil, 12, 20);
+
+    if (w.silenced) {
+      // Silencer
+      ctx.fillStyle = '#2a2a2a';
+      ctx.fillRect(baseX + 100, baseY - 16 - recoil, 25, 6);
+    }
+
+    // Muzzle flash
+    if (player.shootCooldown > w.rate * 0.7) {
+      ctx.fillStyle = 'rgba(255,200,50,0.8)';
+      ctx.beginPath();
+      ctx.arc(baseX + (w.silenced ? 125 : 100), baseY - 14 - recoil, 12, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  // Reload animation
+  if (player.reloading) {
+    const progress = player.reloadTimer / getReloadTime(wk);
+    ctx.globalAlpha = 0.6;
+    ctx.fillStyle = '#666';
+    ctx.fillRect(baseX + 25, baseY + 5 + (1 - progress) * 30, 12, 20);
+    ctx.globalAlpha = 1;
+  }
+
+  ctx.restore();
+}
+
+function getReloadTime(weaponKey) {
+  let t = 1.5;
+  if (SAVE.upgrades.includes('fast_reload')) t *= 0.6;
+  return t;
+}
+
+// ============================================================
+// LASER RENDERING
+// ============================================================
+function renderLasers() {
+  for (let i = 0; i < laserPositions.length; i++) {
+    const lp = laserPositions[i];
+    if (!lp.active || STATE.disabledLasers[i] || isEMPActive(lp.x + 0.5, lp.y + 0.5)) continue;
+
+    const dx = (lp.x + 0.5) - player.x, dy = (lp.y + 0.5) - player.y;
+    const dist = Math.hypot(dx, dy);
+    const angle = Math.atan2(dy, dx) - player.angle;
+    let normAngle = angle;
+    while (normAngle > Math.PI) normAngle -= Math.PI * 2;
+    while (normAngle < -Math.PI) normAngle += Math.PI * 2;
+
+    if (Math.abs(normAngle) < FOV / 2 && dist < 20) {
+      const screenX = (W / 2) + (normAngle / (FOV / 2)) * (W / 2);
+      const lineH = H / dist;
+      ctx.strokeStyle = `rgba(255,0,0,${0.4 + Math.sin(Date.now()/200)*0.2})`;
+      ctx.lineWidth = Math.max(1, 3 / dist);
+      ctx.beginPath();
+      ctx.moveTo(screenX, (H - lineH) / 2);
+      ctx.lineTo(screenX, (H + lineH) / 2);
+      ctx.stroke();
+    }
+  }
+}
+
+// ============================================================
+// MINIMAP
+// ============================================================
+function renderMinimap() {
+  const mc = document.getElementById('minimap');
+  const mx = mc.getContext('2d');
+  const mw = mc.width, mh = mc.height;
+  const scale = Math.min(mw / MAP_W, mh / MAP_H);
+
+  mx.fillStyle = 'rgba(0,0,0,0.85)';
+  mx.fillRect(0, 0, mw, mh);
+
+  // Draw tiles
+  for (let y = 0; y < MAP_H; y++) {
+    for (let x = 0; x < MAP_W; x++) {
+      const t = currentMap[y][x];
+      if (t === 1) {
+        // Vary wall color slightly for visual interest
+        const wv = ((x * 7 + y * 13) & 0xF);
+        mx.fillStyle = `rgb(${56 + wv},${56 + wv},${60 + wv})`;
+        mx.fillRect(x*scale, y*scale, scale, scale);
+      }
+      else if (t === 14) { mx.fillStyle = '#12121e'; mx.fillRect(x*scale, y*scale, scale, scale); }
+      else if (t === 2 || t === 3) {
+        const dk = x+','+y;
+        const ds = STATE.doors[dk];
+        mx.fillStyle = ds === 'locked' ? '#884422' : (ds === 'open' ? '#446644' : '#886644');
+        mx.fillRect(x*scale, y*scale, scale, scale);
+      }
+      else if (t === 6) {
+        const gp = glassPositions.find(g => g.x === x && g.y === y);
+        if (gp && !gp.broken) { mx.fillStyle = '#668899'; mx.fillRect(x*scale, y*scale, scale, scale); }
+      }
+      else if (t === 7) { mx.fillStyle = '#2a2a44'; mx.fillRect(x*scale, y*scale, scale, scale); }
+      // Tile 13 (hiding spots) converted to floor, drawn by renderMinimapExtras
+    }
+  }
+
+  // Objectives (pulsing yellow diamonds)
+  for (let i = 0; i < objectivePositions.length; i++) {
+    const op = objectivePositions[i];
+    if (STATE.allObjectives[i] && STATE.allObjectives[i].found) continue;
+    const pulse = 0.5 + Math.sin(Date.now() / 400) * 0.5;
+    mx.fillStyle = `rgba(245,200,66,${pulse})`;
+    mx.save();
+    mx.translate((op.x+0.5)*scale, (op.y+0.5)*scale);
+    mx.rotate(Math.PI/4);
+    mx.fillRect(-3, -3, 6, 6);
+    mx.restore();
+  }
+
+  // Cameras
+  for (let i = 0; i < cameras.length; i++) {
+    if (STATE.disabledCameras[i]) continue;
+    const cam = cameras[i];
+    mx.fillStyle = isEMPActive(cam.x, cam.y) ? '#664400' : '#ff0000';
+    mx.save();
+    mx.translate(cam.x * scale, cam.y * scale);
+    // Triangle showing sweep direction
+    mx.rotate(cam.angle);
+    mx.beginPath();
+    mx.moveTo(0, 0);
+    mx.lineTo(scale * 2, -scale);
+    mx.lineTo(scale * 2, scale);
+    mx.closePath();
+    mx.globalAlpha = 0.3;
+    mx.fill();
+    mx.globalAlpha = 1;
+    mx.restore();
+    mx.fillStyle = '#ff0000';
+    mx.beginPath();
+    mx.arc(cam.x * scale, cam.y * scale, 2, 0, Math.PI * 2);
+    mx.fill();
+  }
+
+  // Laser grids
+  for (let i = 0; i < laserPositions.length; i++) {
+    const lp = laserPositions[i];
+    if (!lp.active || STATE.disabledLasers[i]) continue;
+    mx.strokeStyle = isEMPActive(lp.x+0.5, lp.y+0.5) ? '#664400' : '#ff0000';
+    mx.lineWidth = 1;
+    mx.beginPath();
+    mx.moveTo(lp.x * scale, lp.y * scale);
+    mx.lineTo((lp.x+1) * scale, (lp.y+1) * scale);
+    mx.stroke();
+  }
+
+  // Guards (only visible if: player has LOS, hacked camera sees them, combat, or wallhack admin)
+  for (const g of guards) {
+    if (!g.alive && !g.sleeping) continue;
+    let visible = false;
+    if (ADMIN.wallhack) visible = true;
+    else if (g.state === 'COMBAT' || g.state === 'ALERT') visible = true;
+    else if (hasLOS(player.x, player.y, g.x, g.y) && Math.hypot(g.x-player.x, g.y-player.y) < 15) visible = true;
+    if (!visible) continue;
+
+    mx.fillStyle = g.sleeping ? '#6666aa' : (g.state === 'COMBAT' ? '#ff0000' : (g.state === 'SUSPICIOUS' || g.state === 'ALERT' ? '#ffaa00' : '#ff4444'));
+    mx.beginPath();
+    mx.arc(g.x * scale, g.y * scale, 2.5, 0, Math.PI * 2);
+    mx.fill();
+  }
+
+  // Player
+  mx.fillStyle = '#00ff66';
+  mx.beginPath();
+  mx.arc(player.x * scale, player.y * scale, 3, 0, Math.PI * 2);
+  mx.fill();
+
+  // Player direction line
+  mx.strokeStyle = '#00ff66';
+  mx.lineWidth = 1.5;
+  mx.beginPath();
+  mx.moveTo(player.x * scale, player.y * scale);
+  mx.lineTo((player.x + Math.cos(player.angle) * 3) * scale, (player.y + Math.sin(player.angle) * 3) * scale);
+  mx.stroke();
+
+  // Player FOV cone
+  mx.strokeStyle = 'rgba(0,255,102,0.15)';
+  mx.fillStyle = 'rgba(0,255,102,0.05)';
+  mx.beginPath();
+  mx.moveTo(player.x * scale, player.y * scale);
+  mx.lineTo((player.x + Math.cos(player.angle - FOV/2) * 6) * scale, (player.y + Math.sin(player.angle - FOV/2) * 6) * scale);
+  mx.lineTo((player.x + Math.cos(player.angle + FOV/2) * 6) * scale, (player.y + Math.sin(player.angle + FOV/2) * 6) * scale);
+  mx.closePath();
+  mx.fill();
+  mx.stroke();
+}
+
+// ============================================================
+// UPDATE PLAYER
+// ============================================================
+function updatePlayer(dt) {
+  if (!player.alive) return;
+
+  // Mouse look
+  const sens = sensitivity * (parseFloat(document.getElementById('sens-slider').value) || 8);
+  player.angle += mouseDX * sens;
+  mouseDX = 0;
+
+  // Movement
+  player.sprinting = keys['ShiftLeft'] || keys['ShiftRight'];
+  player.crouching = keys['ControlLeft'] || keys['ControlRight'];
+  if (player.crouching) player.sprinting = false;
+
+  let speed = player.speed;
+  if (player.crouching) speed *= 0.4;
+  else if (player.sprinting) speed *= 1.8;
+  if (player.speedHack) speed *= 2.5;
+  if (SAVE.upgrades.includes('soft_shoes') && !player.sprinting) speed *= 0.95; // Slightly slower but quieter
+
+  let moveX = 0, moveY = 0;
+  if (keys['KeyW']) { moveX += Math.cos(player.angle); moveY += Math.sin(player.angle); }
+  if (keys['KeyS']) { moveX -= Math.cos(player.angle); moveY -= Math.sin(player.angle); }
+  if (keys['KeyA']) { moveX += Math.cos(player.angle - Math.PI/2); moveY += Math.sin(player.angle - Math.PI/2); }
+  if (keys['KeyD']) { moveX += Math.cos(player.angle + Math.PI/2); moveY += Math.sin(player.angle + Math.PI/2); }
+
+  if (moveX !== 0 || moveY !== 0) {
+    const len = Math.hypot(moveX, moveY);
+    moveX /= len; moveY /= len;
+    const nx = player.x + moveX * speed * dt;
+    const ny = player.y + moveY * speed * dt;
+
+    // Collision: circle vs grid
+    const r = 0.2;
+    if (isWalkable(nx + r, player.y) && isWalkable(nx - r, player.y)) player.x = nx;
+    if (isWalkable(player.x, ny + r) && isWalkable(player.x, ny - r)) player.y = ny;
+
+    // Vent check: if tile is vent (7), must be crouching
+    const ct = getTile(player.x, player.y);
+    if (ct === 7 && !player.crouching) {
+      // Push back out
+      player.x -= moveX * speed * dt;
+      player.y -= moveY * speed * dt;
+    }
+  }
+
+  // Noise calculation
+  const moving = keys['KeyW'] || keys['KeyS'] || keys['KeyA'] || keys['KeyD'];
+  let noise = 0;
+  if (moving) {
+    if (player.sprinting) noise = 10;
+    else if (player.crouching) noise = 0.5;
+    else noise = 3;
+  }
+  if (SAVE.upgrades.includes('soft_shoes')) noise *= 0.5;
+  STATE.noiseLevel = noise;
+
+  // Footstep sounds
+  if (moving) {
+    _lastFootstepTime += dt;
+    const interval = player.sprinting ? 0.25 : (player.crouching ? 0.6 : 0.4);
+    if (_lastFootstepTime >= interval) {
+      _lastFootstepTime = 0;
+      if (player.sprinting) SFX.sprintStep();
+      else if (player.crouching) SFX.crouchStep();
+      else SFX.footstep();
+    }
+  } else {
+    _lastFootstepTime = 0.3;
+  }
+
+  // Shooting
+  player.shootCooldown -= dt;
+  if (mouseDown && player.shootCooldown <= 0 && !player.reloading && STATE.phase === 'playing') {
+    shoot();
+  }
+
+  // Reload timer
+  if (player.reloading) {
+    player.reloadTimer -= dt;
+    if (player.reloadTimer <= 0) {
+      finishReload();
+    }
+  }
+
+  // Interaction (hold E)
+  if (keys['KeyE']) {
+    if (!STATE.interacting) {
+      checkInteraction();
+    } else {
+      STATE.interactProgress += dt;
+      if (STATE.interactProgress >= STATE.interactDuration) {
+        completeInteraction();
+      }
+      // Update progress bar
+      const bar = document.getElementById('progress-bar-container');
+      bar.style.display = 'block';
+      document.getElementById('progress-bar-fill').style.width = (STATE.interactProgress / STATE.interactDuration * 100) + '%';
+    }
+  } else {
+    if (STATE.interacting) {
+      STATE.interacting = false;
+      STATE.interactProgress = 0;
+      document.getElementById('progress-bar-container').style.display = 'none';
+    }
+  }
+
+  // Check laser collision
+  for (let i = 0; i < laserPositions.length; i++) {
+    const lp = laserPositions[i];
+    if (!lp.active || STATE.disabledLasers[i] || isEMPActive(lp.x+0.5, lp.y+0.5)) continue;
+    if (Math.floor(player.x) === lp.x && Math.floor(player.y) === lp.y) {
+      if (STATE.alertLevel !== 'RED') {
+        setAlertLevel('RED');
+        showNotification('LASER TRIPPED - ALARM ACTIVATED!');
+      }
+    }
+  }
+
+  // Disguise timer
+  if (STATE.disguiseTimer > 0) STATE.disguiseTimer -= dt;
+
+  // Update smoke effects
+  for (let i = STATE.smokeEffects.length - 1; i >= 0; i--) {
+    STATE.smokeEffects[i].timer -= dt;
+    if (STATE.smokeEffects[i].timer <= 0) STATE.smokeEffects.splice(i, 1);
+  }
+
+  // Update EMP effects
+  for (let i = STATE.empEffects.length - 1; i >= 0; i--) {
+    STATE.empEffects[i].timer -= dt;
+    if (STATE.empEffects[i].timer <= 0) STATE.empEffects.splice(i, 1);
+  }
+}
+
+// ============================================================
+// SHOOTING
+// ============================================================
+function shoot() {
+  const wk = player.weapons[player.weaponIndex];
+  const w = WEAPONS[wk];
+  if (!w) return;
+
+  if (!w.melee) {
+    const ammo = player.ammo[wk];
+    if (!ammo || ammo.current <= 0) {
+      startReload();
+      return;
+    }
+    ammo.current--;
+  }
+
+  player.shootCooldown = w.rate;
+  SFX.gunshot(wk);
+
+  // Generate noise
+  makeNoise(player.x, player.y, w.noise);
+
+  if (w.melee) {
+    // Melee: check for guard within range 1.5 and in front
+    for (const g of guards) {
+      if (!g.alive || g.sleeping) continue;
+      const dist = Math.hypot(g.x - player.x, g.y - player.y);
+      if (dist > 1.5) continue;
+      const angleToGuard = Math.atan2(g.y - player.y, g.x - player.x);
+      let da = angleToGuard - player.angle;
+      while (da > Math.PI) da -= Math.PI * 2;
+      while (da < -Math.PI) da += Math.PI * 2;
+      if (Math.abs(da) < Math.PI / 3) {
+        // Check backstab: is player behind guard?
+        const guardFacing = g.angle;
+        const angleBehind = Math.atan2(player.y - g.y, player.x - g.x);
+        let backDiff = angleBehind - guardFacing;
+        while (backDiff > Math.PI) backDiff -= Math.PI * 2;
+        while (backDiff < -Math.PI) backDiff += Math.PI * 2;
+        const backstab = Math.abs(backDiff) < Math.PI / 2;
+        if (backstab || g.state === 'PATROL' || g.state === 'SUSPICIOUS') {
+          // Instant kill (backstab/stealth kill)
+          g.alive = false;
+          STATE.killCount++;
+          showNotification('STEALTH KILL');
+        } else {
+          damageGuard(g, w.dmg);
+        }
+        break;
+      }
+    }
+  } else if (w.sleep) {
+    // Tranq: sleep the first guard hit
+    const hit = hitscanGuard();
+    if (hit) {
+      hit.sleeping = true;
+      hit.sleepTimer = w.sleep;
+      hit.state = 'PATROL';
+      STATE.knockoutCount++;
+      showNotification('GUARD TRANQUILIZED');
+    }
+  } else if (w.pellets) {
+    // Shotgun: multiple pellets
+    for (let p = 0; p < w.pellets; p++) {
+      const spread = (Math.random() - 0.5) * 0.15;
+      const hit = hitscanGuard(spread);
+      if (hit) {
+        let dmg = w.dmg;
+        if (SAVE.upgrades.includes('armor_piercing')) dmg = Math.floor(dmg * 1.2);
+        damageGuard(hit, dmg);
+      }
+    }
+  } else {
+    // Regular hitscan
+    const hit = hitscanGuard();
+    if (hit) {
+      let dmg = w.dmg;
+      if (SAVE.upgrades.includes('armor_piercing')) dmg = Math.floor(dmg * 1.2);
+      damageGuard(hit, dmg);
+    } else {
+      // Check if we hit glass
+      checkGlassBreak(player.angle);
+    }
+  }
+
+  updateHUD();
+}
+
+function hitscanGuard(spreadOffset) {
+  const spread = spreadOffset || 0;
+  const rayAngle = player.angle + spread;
+  // Cast ray and check against guards
+  const cos = Math.cos(rayAngle), sin = Math.sin(rayAngle);
+  let closest = null;
+  let closestDist = 100;
+
+  for (const g of guards) {
+    if (!g.alive || g.sleeping) continue;
+    const dx = g.x - player.x, dy = g.y - player.y;
+    const dist = Math.hypot(dx, dy);
+    if (dist > 30) continue;
+
+    // Project guard onto ray
+    const dot = dx * cos + dy * sin;
+    if (dot <= 0) continue;
+    const perpDist = Math.abs(dx * sin - dy * cos);
+    if (perpDist < 0.4 && dot < closestDist) {
+      // Check LOS
+      if (hasLOS(player.x, player.y, g.x, g.y)) {
+        closest = g;
+        closestDist = dot;
+      }
+    }
+  }
+  return closest;
+}
+
+function damageGuard(guard, dmg) {
+  guard.hp -= dmg;
+  SFX.hit();
+  if (guard.hp <= 0) {
+    guard.alive = false;
+    STATE.killCount++;
+  } else {
+    // Guard enters combat
+    guard.state = 'COMBAT';
+    guard.stateTimer = 10;
+    guard.lastKnownX = player.x;
+    guard.lastKnownY = player.y;
+    guard.alertIcon = '!';
+    guard.alertIconTimer = 2;
+    if (STATE.alertLevel !== 'RED') setAlertLevel('YELLOW');
+    STATE.everDetected = true;
+  }
+}
+
+function startReload() {
+  const wk = player.weapons[player.weaponIndex];
+  const w = WEAPONS[wk];
+  if (!w || w.melee || w.mag === 0) return;
+  const ammo = player.ammo[wk];
+  if (!ammo || ammo.current >= ammo.mag || ammo.reserve <= 0) return;
+  if (player.reloading) return;
+  player.reloading = true;
+  player.reloadTimer = getReloadTime(wk);
+  SFX.reload();
+}
+
+function finishReload() {
+  const wk = player.weapons[player.weaponIndex];
+  const ammo = player.ammo[wk];
+  if (!ammo) return;
+  const needed = ammo.mag - ammo.current;
+  const fromReserve = Math.min(needed, ammo.reserve);
+  ammo.current += fromReserve;
+  ammo.reserve -= fromReserve;
+  player.reloading = false;
+  player.reloadTimer = 0;
+  updateHUD();
+}
+
+// ============================================================
+// NOISE SYSTEM
+// ============================================================
+function makeNoise(x, y, level) {
+  if (level <= 0) return;
+  STATE.noiseLevel = Math.max(STATE.noiseLevel, level);
+  // Alert guards within noise radius
+  const radius = level * 0.8;
+  for (const g of guards) {
+    if (!g.alive || g.sleeping) continue;
+    const dist = Math.hypot(g.x - x, g.y - y);
+    if (dist <= radius) {
+      if (g.state === 'PATROL') {
+        g.state = 'SUSPICIOUS';
+        g.stateTimer = 3 + Math.random() * 2;
+        g.lastKnownX = x + (Math.random() - 0.5) * 2;
+        g.lastKnownY = y + (Math.random() - 0.5) * 2;
+        g.alertIcon = '?';
+        g.alertIconTimer = 2;
+      } else if (g.state === 'SUSPICIOUS') {
+        g.state = 'ALERT';
+        g.stateTimer = 5 + Math.random() * 3;
+        g.lastKnownX = x;
+        g.lastKnownY = y;
+        g.alertIcon = '!';
+        g.alertIconTimer = 2;
+      }
+    }
+  }
+}
+
+// ============================================================
+// INTERACTION SYSTEM
+// ============================================================
+function checkInteraction() {
+  const px = Math.floor(player.x), py = Math.floor(player.y);
+  // Check surrounding tiles for doors (these keep their tile types)
+  for (let dy = -1; dy <= 1; dy++) {
+    for (let dx = -1; dx <= 1; dx++) {
+      const tx = px + dx, ty = py + dy;
+      if (tx < 0 || tx >= MAP_W || ty < 0 || ty >= MAP_H) continue;
+      const dist = Math.hypot((tx + 0.5) - player.x, (ty + 0.5) - player.y);
+      if (dist > 1.5) continue;
+      const t = currentMap[ty][tx];
+
+      // Locked door
+      if (t === 2 || t === 3) {
+        const dk = tx + ',' + ty;
+        if (STATE.doors[dk] === 'locked') {
+          STATE.interacting = true;
+          STATE.interactTarget = { x: tx, y: ty, key: dk };
+          STATE.interactType = 'lockpick';
+          STATE.interactDuration = SAVE.upgrades.includes('fast_lockpick') ? 1.5 : 3;
+          STATE.interactProgress = 0;
+          document.getElementById('progress-label').textContent = 'LOCKPICKING...';
+          return;
+        }
+        // Unlocked door (open it)
+        if (STATE.doors[dk] === 'closed') {
+          STATE.doors[dk] = 'open';
+          SFX.doorOpen();
+          makeNoise(tx + 0.5, ty + 0.5, 5);
+          return;
+        }
+      }
+    }
+  }
+
+  // Check tracked entity positions (these tiles were converted to floor/wall)
+  // Cameras (now wall tiles, check by position)
+  for (let ci = 0; ci < cameras.length; ci++) {
+    if (STATE.disabledCameras[ci]) continue;
+    const cam = cameras[ci];
+    const dist = Math.hypot(cam.x - player.x, cam.y - player.y);
+    if (dist < 1.8) {
+      STATE.interacting = true;
+      STATE.interactTarget = { camIdx: ci };
+      STATE.interactType = 'hack_camera';
+      STATE.interactDuration = SAVE.upgrades.includes('fast_hack') ? 2 : 4;
+      STATE.interactProgress = 0;
+      document.getElementById('progress-label').textContent = 'HACKING CAMERA...';
+      return;
+    }
+  }
+
+  // Alarm panels
+  for (let ai = 0; ai < alarmPanels.length; ai++) {
+    if (STATE.disabledAlarms[ai]) continue;
+    const ap = alarmPanels[ai];
+    const dist = Math.hypot((ap.x + 0.5) - player.x, (ap.y + 0.5) - player.y);
+    if (dist < 1.5) {
+      STATE.interacting = true;
+      STATE.interactTarget = { apIdx: ai };
+      STATE.interactType = 'hack_alarm';
+      STATE.interactDuration = SAVE.upgrades.includes('fast_hack') ? 2 : 4;
+      STATE.interactProgress = 0;
+      document.getElementById('progress-label').textContent = 'DISABLING ALARM...';
+      return;
+    }
+  }
+
+  // Terminals
+  for (let ti = 0; ti < terminalPositions.length; ti++) {
+    if (STATE.hackedTerminals[ti]) continue;
+    const tp = terminalPositions[ti];
+    const dist = Math.hypot((tp.x + 0.5) - player.x, (tp.y + 0.5) - player.y);
+    if (dist < 1.5) {
+      STATE.interacting = true;
+      STATE.interactTarget = { tIdx: ti };
+      STATE.interactType = 'hack_terminal';
+      STATE.interactDuration = SAVE.upgrades.includes('fast_hack') ? 2 : 4;
+      STATE.interactProgress = 0;
+      document.getElementById('progress-label').textContent = 'HACKING TERMINAL...';
+      return;
+    }
+  }
+
+  // Objectives
+  for (let oi = 0; oi < objectivePositions.length; oi++) {
+    if (STATE.allObjectives[oi] && STATE.allObjectives[oi].found) continue;
+    const op = objectivePositions[oi];
+    const dist = Math.hypot((op.x + 0.5) - player.x, (op.y + 0.5) - player.y);
+    if (dist < 1.5) {
+      STATE.interacting = true;
+      STATE.interactTarget = { oIdx: oi };
+      STATE.interactType = 'objective';
+      STATE.interactDuration = 2;
+      STATE.interactProgress = 0;
+      document.getElementById('progress-label').textContent = 'COMPLETING OBJECTIVE...';
+      return;
+    }
+  }
+}
+
+function completeInteraction() {
+  STATE.interacting = false;
+  STATE.interactProgress = 0;
+  document.getElementById('progress-bar-container').style.display = 'none';
+
+  if (STATE.interactType === 'lockpick') {
+    const t = STATE.interactTarget;
+    STATE.doors[t.key] = 'closed'; // Now unlocked, can be opened
+    SFX.lockpick();
+    showNotification('DOOR UNLOCKED');
+    // Immediately open it
+    STATE.doors[t.key] = 'open';
+    SFX.doorOpen();
+    makeNoise(t.x + 0.5, t.y + 0.5, 3);
+  }
+  else if (STATE.interactType === 'hack_camera') {
+    STATE.disabledCameras[STATE.interactTarget.camIdx] = true;
+    SFX.hackBeep();
+    showNotification('CAMERA DISABLED');
+  }
+  else if (STATE.interactType === 'hack_alarm') {
+    STATE.disabledAlarms[STATE.interactTarget.apIdx] = true;
+    SFX.hackBeep();
+    showNotification('ALARM PANEL DISABLED');
+  }
+  else if (STATE.interactType === 'hack_terminal') {
+    STATE.hackedTerminals[STATE.interactTarget.tIdx] = true;
+    SFX.hackBeep();
+    showNotification('TERMINAL HACKED');
+  }
+  else if (STATE.interactType === 'objective') {
+    const oIdx = STATE.interactTarget.oIdx;
+    STATE.allObjectives[oIdx].found = true;
+    STATE.objectivesCompleted.push(oIdx);
+    SFX.objectiveComplete();
+    showNotification('OBJECTIVE COMPLETE: ' + STATE.allObjectives[oIdx].desc);
+    // Check if all primary objectives done
+    checkMissionComplete();
+  }
+
+  updateHUD();
+}
+
+// ============================================================
+// GADGET USE
+// ============================================================
+function useGadget() {
+  const gk = player.gadgets[player.gadgetIndex];
+  const gd = GADGETS[gk];
+  if (!gd) return;
+  if (player.gadgetUses[gk] <= 0) return;
+  if (gk === 'lockpick' || gk === 'hacking') return; // These are passive
+
+  player.gadgetUses[gk]--;
+
+  if (gk === 'disguise') {
+    STATE.disguiseTimer = gd.duration;
+    showNotification('DISGUISE ACTIVATED - ' + gd.duration + 's');
+  }
+  else if (gk === 'smoke') {
+    STATE.smokeEffects.push({
+      x: player.x + Math.cos(player.angle) * 3,
+      y: player.y + Math.sin(player.angle) * 3,
+      radius: gd.radius,
+      timer: gd.duration
+    });
+    SFX.smoke();
+    showNotification('SMOKE DEPLOYED');
+  }
+  else if (gk === 'emp') {
+    STATE.empEffects.push({
+      x: player.x + Math.cos(player.angle) * 3,
+      y: player.y + Math.sin(player.angle) * 3,
+      radius: gd.radius,
+      timer: gd.duration
+    });
+    SFX.emp();
+    showNotification('EMP DEPLOYED');
+  }
+
+  updateHUD();
+}
+
+// Use gadget on middle click or Q
+document.addEventListener('keydown', e => {
+  if (e.code === 'KeyQ' && STATE.phase === 'playing') useGadget();
+});
+
+// ============================================================
+// INTERACTION PROMPT
+// ============================================================
+function updateInteractionPrompt() {
+  const prompt = document.getElementById('interact-prompt');
+  const px = Math.floor(player.x), py = Math.floor(player.y);
+  let found = false;
+
+  // Check doors (these keep their tile types)
+  for (let dy = -1; dy <= 1; dy++) {
+    for (let dx = -1; dx <= 1; dx++) {
+      const tx = px + dx, ty = py + dy;
+      if (tx < 0 || tx >= MAP_W || ty < 0 || ty >= MAP_H) continue;
+      const dist = Math.hypot((tx+0.5) - player.x, (ty+0.5) - player.y);
+      if (dist > 1.5) continue;
+      const t = currentMap[ty][tx];
+
+      if ((t === 2 || t === 3) && STATE.doors[tx+','+ty] === 'locked') {
+        prompt.textContent = 'Hold E to LOCKPICK';
+        prompt.style.display = 'block'; found = true; break;
+      }
+      if ((t === 2 || t === 3) && STATE.doors[tx+','+ty] === 'closed') {
+        prompt.textContent = 'Press E to OPEN DOOR';
+        prompt.style.display = 'block'; found = true; break;
+      }
+    }
+    if (found) break;
+  }
+
+  if (!found) {
+    // Check entity positions (converted tiles)
+    for (let ci = 0; ci < cameras.length; ci++) {
+      if (STATE.disabledCameras[ci]) continue;
+      if (Math.hypot(cameras[ci].x - player.x, cameras[ci].y - player.y) < 1.8) {
+        prompt.textContent = 'Hold E to HACK CAMERA';
+        prompt.style.display = 'block'; found = true; break;
+      }
+    }
+  }
+  if (!found) {
+    for (let ai = 0; ai < alarmPanels.length; ai++) {
+      if (STATE.disabledAlarms[ai]) continue;
+      if (Math.hypot((alarmPanels[ai].x+0.5) - player.x, (alarmPanels[ai].y+0.5) - player.y) < 1.5) {
+        prompt.textContent = 'Hold E to DISABLE ALARM';
+        prompt.style.display = 'block'; found = true; break;
+      }
+    }
+  }
+  if (!found) {
+    for (let ti = 0; ti < terminalPositions.length; ti++) {
+      if (STATE.hackedTerminals[ti]) continue;
+      if (Math.hypot((terminalPositions[ti].x+0.5) - player.x, (terminalPositions[ti].y+0.5) - player.y) < 1.5) {
+        prompt.textContent = 'Hold E to HACK TERMINAL';
+        prompt.style.display = 'block'; found = true; break;
+      }
+    }
+  }
+  if (!found) {
+    for (let oi = 0; oi < objectivePositions.length; oi++) {
+      if (STATE.allObjectives[oi] && STATE.allObjectives[oi].found) continue;
+      if (Math.hypot((objectivePositions[oi].x+0.5) - player.x, (objectivePositions[oi].y+0.5) - player.y) < 1.5) {
+        prompt.textContent = 'Hold E to COMPLETE OBJECTIVE';
+        prompt.style.display = 'block'; found = true; break;
+      }
+    }
+  }
+
+  if (!found && !STATE.interacting) prompt.style.display = 'none';
+}
+
+// ============================================================
+// ALERT LEVEL SYSTEM
+// ============================================================
+function setAlertLevel(level) {
+  if (level === 'RED' && STATE.alertLevel !== 'RED') {
+    SFX.alertSiren();
+    STATE.everRed = true;
+    SAVE.stats.alarmsTriggered++;
+  }
+  STATE.alertLevel = level;
+  if (level === 'YELLOW') STATE.alertTimer = 15;
+  if (level === 'RED') STATE.alertTimer = 30;
+  updateAlertHUD();
+}
+
+function updateAlertTimer(dt) {
+  if (STATE.alertLevel === 'GREEN') return;
+  STATE.alertTimer -= dt;
+  if (STATE.alertTimer <= 0) {
+    if (STATE.alertLevel === 'RED') {
+      STATE.alertLevel = 'YELLOW';
+      STATE.alertTimer = 15;
+    } else {
+      STATE.alertLevel = 'GREEN';
+      STATE.alertTimer = 0;
+    }
+    updateAlertHUD();
+  }
+}
+
+function updateAlertHUD() {
+  const el = document.getElementById('alert-indicator');
+  el.textContent = STATE.alertLevel;
+  el.className = STATE.alertLevel.toLowerCase();
+}
+
+// ============================================================
+// GUARD AI UPDATE
+// ============================================================
+function updateGuards(dt) {
+  for (const g of guards) {
+    if (!g.alive) continue;
+
+    // Sleep timer
+    if (g.sleeping) {
+      g.sleepTimer -= dt;
+      if (g.sleepTimer <= 0) {
+        g.sleeping = false;
+        g.state = 'SUSPICIOUS';
+        g.stateTimer = 3;
+      }
+      continue;
+    }
+
+    // Alert icon timer
+    if (g.alertIconTimer > 0) g.alertIconTimer -= dt;
+
+    // Shoot cooldown
+    g.shootCooldown -= dt;
+
+    // Vision check
+    const canSeePlayer = checkGuardVision(g);
+
+    // State machine
+    switch (g.state) {
+      case 'PATROL':
+        if (canSeePlayer) {
+          g.state = 'ALERT';
+          g.stateTimer = 5 + Math.random() * 3;
+          g.lastKnownX = player.x;
+          g.lastKnownY = player.y;
+          g.alertIcon = '!';
+          g.alertIconTimer = 2;
+          SFX.guardBark();
+          STATE.everDetected = true;
+          SAVE.stats.timesDetected++;
+          if (STATE.alertLevel === 'GREEN') setAlertLevel('YELLOW');
+        } else {
+          // Follow patrol waypoints
+          const target = g.patrolPoints[g.patrolIndex];
+          const dx = target.x - g.x, dy = target.y - g.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 0.3) {
+            g.patrolIndex = (g.patrolIndex + 1) % g.patrolPoints.length;
+          } else {
+            moveGuard(g, dx/dist, dy/dist, g.speed * 0.5, dt);
+            g.angle = Math.atan2(dy, dx);
+          }
+        }
+        break;
+
+      case 'SUSPICIOUS':
+        g.stateTimer -= dt;
+        if (canSeePlayer) {
+          g.state = 'ALERT';
+          g.stateTimer = 5 + Math.random() * 3;
+          g.lastKnownX = player.x;
+          g.lastKnownY = player.y;
+          g.alertIcon = '!';
+          g.alertIconTimer = 2;
+          SFX.guardBark();
+          STATE.everDetected = true;
+          SAVE.stats.timesDetected++;
+          if (STATE.alertLevel === 'GREEN') setAlertLevel('YELLOW');
+        } else {
+          // Turn toward last known position
+          const dx = g.lastKnownX - g.x, dy = g.lastKnownY - g.y;
+          g.angle = Math.atan2(dy, dx);
+          // Move slowly toward
+          const dist = Math.hypot(dx, dy);
+          if (dist > 0.5) moveGuard(g, dx/dist, dy/dist, g.speed * 0.3, dt);
+          if (g.stateTimer <= 0) {
+            g.state = 'RETURN';
+            g.returnTarget = g.patrolPoints[g.patrolIndex];
+          }
+        }
+        break;
+
+      case 'ALERT':
+        g.stateTimer -= dt;
+        if (canSeePlayer) {
+          g.state = 'COMBAT';
+          g.stateTimer = 10;
+          g.lastKnownX = player.x;
+          g.lastKnownY = player.y;
+          setAlertLevel('RED');
+        } else {
+          // Run toward last known
+          const dx = g.lastKnownX - g.x, dy = g.lastKnownY - g.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist > 0.5) {
+            moveGuard(g, dx/dist, dy/dist, g.speed, dt);
+            g.angle = Math.atan2(dy, dx);
+          }
+          if (g.stateTimer <= 0 || dist < 0.5) {
+            g.state = 'SEARCH';
+            g.stateTimer = 10 + Math.random() * 5;
+            g.searchOriginX = g.x;
+            g.searchOriginY = g.y;
+          }
+        }
+        // Try to activate alarm panel
+        tryActivateAlarm(g);
+        break;
+
+      case 'COMBAT':
+        g.stateTimer -= dt;
+        if (canSeePlayer) {
+          g.lastKnownX = player.x;
+          g.lastKnownY = player.y;
+          g.stateTimer = 10;
+          // Face player
+          g.angle = Math.atan2(player.y - g.y, player.x - g.x);
+          // Shoot
+          const distToPlayer = Math.hypot(player.x - g.x, player.y - g.y);
+          if (g.shootCooldown <= 0 && distToPlayer < g.viewDist) {
+            guardShoot(g);
+          }
+          // Strafe
+          const strafeDir = Math.sin(Date.now() / 500 + g.x) > 0 ? 1 : -1;
+          const perpX = -Math.sin(g.angle) * strafeDir;
+          const perpY = Math.cos(g.angle) * strafeDir;
+          moveGuard(g, perpX, perpY, g.speed * 0.4, dt);
+        } else {
+          g.state = 'SEARCH';
+          g.stateTimer = 10 + Math.random() * 5;
+          g.searchOriginX = g.lastKnownX;
+          g.searchOriginY = g.lastKnownY;
+        }
+        break;
+
+      case 'SEARCH':
+        g.stateTimer -= dt;
+        if (canSeePlayer) {
+          g.state = 'COMBAT';
+          g.stateTimer = 10;
+          g.lastKnownX = player.x;
+          g.lastKnownY = player.y;
+          setAlertLevel('RED');
+        } else {
+          // Patrol around search area
+          const searchAngle = Date.now() / 2000 + g.x * 3;
+          const sx = g.searchOriginX + Math.cos(searchAngle) * 3;
+          const sy = g.searchOriginY + Math.sin(searchAngle) * 3;
+          const dx = sx - g.x, dy = sy - g.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist > 0.3) {
+            moveGuard(g, dx/dist, dy/dist, g.speed * 0.6, dt);
+            g.angle = Math.atan2(dy, dx);
+          }
+          if (g.stateTimer <= 0) {
+            g.state = 'RETURN';
+            g.returnTarget = g.patrolPoints[g.patrolIndex];
+          }
+        }
+        break;
+
+      case 'RETURN':
+        if (canSeePlayer) {
+          g.state = 'ALERT';
+          g.stateTimer = 5;
+          g.lastKnownX = player.x;
+          g.lastKnownY = player.y;
+          g.alertIcon = '!';
+          g.alertIconTimer = 2;
+          STATE.everDetected = true;
+          SAVE.stats.timesDetected++;
+        } else {
+          const target = g.returnTarget || g.patrolPoints[0];
+          const dx = target.x - g.x, dy = target.y - g.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 0.3) {
+            g.state = 'PATROL';
+          } else {
+            moveGuard(g, dx/dist, dy/dist, g.speed * 0.5, dt);
+            g.angle = Math.atan2(dy, dx);
+          }
+        }
+        break;
+    }
+
+    // Alert level effects
+    if (STATE.alertLevel === 'RED' && g.state === 'PATROL') {
+      g.state = 'SEARCH';
+      g.stateTimer = 15;
+      g.searchOriginX = g.x;
+      g.searchOriginY = g.y;
+    }
+  }
+}
+
+function checkGuardVision(guard) {
+  if (!player.alive) return false;
+  if (ADMIN.godMode) return false;
+
+  const dx = player.x - guard.x, dy = player.y - guard.y;
+  const dist = Math.hypot(dx, dy);
+
+  // Adjust view distance
+  let viewDist = guard.viewDist;
+  if (isDarkZone(player.x, player.y)) {
+    viewDist *= 0.4;
+    if (SAVE.upgrades.includes('ghost_suit')) viewDist *= 0.6;
+    if (player.crouching) viewDist *= 0.5;
+  }
+  if (STATE.alertLevel === 'RED') viewDist *= 1.3;
+  if (STATE.alertLevel === 'YELLOW') viewDist *= 1.15;
+
+  if (dist > viewDist) return false;
+
+  // Disguise check
+  if (STATE.disguiseTimer > 0 && dist > 2) return false;
+
+  // Hiding spot check (tile 13 was converted to floor, check tracked positions)
+  if (player.crouching && isPlayerHiding()) return false;
+
+  // Angle check
+  const angleToPlayer = Math.atan2(dy, dx);
+  let angleDiff = angleToPlayer - guard.angle;
+  while (angleDiff > Math.PI) angleDiff -= Math.PI * 2;
+  while (angleDiff < -Math.PI) angleDiff += Math.PI * 2;
+  if (Math.abs(angleDiff) > guard.fov / 2) return false;
+
+  // LOS check
+  if (!hasLOS(guard.x, guard.y, player.x, player.y)) return false;
+
+  return true;
+}
+
+function moveGuard(g, dx, dy, speed, dt) {
+  const nx = g.x + dx * speed * dt;
+  const ny = g.y + dy * speed * dt;
+  const r = 0.2;
+  if (!isWall(nx + r, g.y) && !isWall(nx - r, g.y)) g.x = nx;
+  if (!isWall(g.x, ny + r) && !isWall(g.x, ny - r)) g.y = ny;
+}
+
+function guardShoot(g) {
+  g.shootCooldown = g.shootRate;
+  makeNoise(g.x, g.y, g.noise);
+  // Check if hits player
+  const dist = Math.hypot(player.x - g.x, player.y - g.y);
+  const accuracy = g.type === 'sniper' ? 0.9 : (g.type === 'elite' ? 0.7 : 0.5);
+  const hitChance = accuracy * Math.max(0.1, 1 - dist / g.viewDist);
+  if (Math.random() < hitChance) {
+    let dmg = g.damage;
+    if (SAVE.upgrades.includes('body_armor')) dmg = Math.floor(dmg * 0.75);
+    player.hp -= dmg;
+    SFX.hit();
+    document.getElementById('damage-flash').style.opacity = '0.5';
+    setTimeout(() => document.getElementById('damage-flash').style.opacity = '0', 200);
+    _damageFlashTimer = 1.0;
+    if (player.hp <= 0 && !ADMIN.godMode) {
+      player.hp = 0;
+      player.alive = false;
+      STATE.phase = 'dead';
+      document.getElementById('death-screen').style.display = 'flex';
+      document.exitPointerLock();
+    }
+  }
+  SFX.gunshot('pistol');
+}
+
+function tryActivateAlarm(guard) {
+  for (let i = 0; i < alarmPanels.length; i++) {
+    if (STATE.disabledAlarms[i]) continue;
+    const ap = alarmPanels[i];
+    const dist = Math.hypot(guard.x - (ap.x + 0.5), guard.y - (ap.y + 0.5));
+    if (dist < 1.5 && STATE.alertLevel !== 'RED') {
+      setAlertLevel('RED');
+      showNotification('GUARD TRIGGERED ALARM!');
+      break;
+    }
+  }
+}
+
+// ============================================================
+// CAMERA UPDATE
+// ============================================================
+function updateCameras(dt) {
+  for (let i = 0; i < cameras.length; i++) {
+    if (STATE.disabledCameras[i]) continue;
+    if (isEMPActive(cameras[i].x, cameras[i].y)) continue;
+
+    const cam = cameras[i];
+    // Sweep
+    cam.angle += cam.sweepDir * cam.sweepSpeed * dt * (STATE.alertLevel === 'RED' ? 2 : 1);
+    if (cam.angle > Math.PI) cam.sweepDir = -1;
+    if (cam.angle < -Math.PI) cam.sweepDir = 1;
+
+    // Check if sees player
+    if (!player.alive) continue;
+    const dx = player.x - cam.x, dy = player.y - cam.y;
+    const dist = Math.hypot(dx, dy);
+    if (dist > cam.range) continue;
+    if (STATE.disguiseTimer > 0 && dist > 2) continue;
+    if (player.crouching && isPlayerHiding()) continue;
+
+    const angleToPlayer = Math.atan2(dy, dx);
+    let angleDiff = angleToPlayer - cam.angle;
+    while (angleDiff > Math.PI) angleDiff -= Math.PI * 2;
+    while (angleDiff < -Math.PI) angleDiff += Math.PI * 2;
+
+    if (Math.abs(angleDiff) < cam.fov / 2 && hasLOS(cam.x, cam.y, player.x, player.y)) {
+      STATE.everDetected = true;
+      if (STATE.alertLevel === 'GREEN') setAlertLevel('YELLOW');
+      else if (STATE.alertLevel === 'YELLOW') setAlertLevel('RED');
+    }
+  }
+}
+
+// ============================================================
+// MISSION COMPLETION CHECK
+// ============================================================
+function checkMissionComplete() {
+  const primaryDone = STATE.allObjectives.filter(o => o.type === 'primary').every(o => o.found);
+  if (primaryDone) {
+    completeMission();
+  }
+}
+
+function completeMission() {
+  STATE.phase = 'complete';
+  document.exitPointerLock();
+
+  const mission = MISSIONS[STATE.currentMission];
+  // Calculate score
+  let score = 1000;
+  const timeBonus = Math.max(0, (mission.parTime - STATE.missionTime) * 5);
+  score += Math.floor(timeBonus);
+  const stealthBonus = STATE.everRed ? 0 : 500;
+  score += stealthBonus;
+  const ghostBonus = STATE.everDetected ? 0 : 1000;
+  score += ghostBonus;
+  const noKillBonus = STATE.killCount === 0 ? 500 : 0;
+  score += noKillBonus;
+  const optionalCount = STATE.allObjectives.filter(o => o.type === 'secondary' && o.found).length;
+  score += optionalCount * 300;
+
+  // Rating
+  let rating = 'D';
+  if (score > 4000) rating = 'S';
+  else if (score > 3000) rating = 'A';
+  else if (score > 2000) rating = 'B';
+  else if (score > 1000) rating = 'C';
+
+  const ratingColors = { S: '#f5c842', A: '#00ff66', B: '#00ccff', C: '#aaaaaa', D: '#ff3333' };
+
+  // Update save
+  const mId = STATE.currentMission;
+  if (!SAVE.completedMissions.includes(mId)) SAVE.completedMissions.push(mId);
+  if (!SAVE.missionScores[mId] || score > SAVE.missionScores[mId]) SAVE.missionScores[mId] = score;
+  const currency = Math.floor(score / 10);
+  SAVE.currency += currency;
+  SAVE.stats.missionsCompleted++;
+  if (ghostBonus > 0) SAVE.stats.ghostRuns++;
+  SAVE.stats.guardsKilled += STATE.killCount;
+  SAVE.stats.guardsKnockedOut += STATE.knockoutCount;
+  SAVE.stats.totalScore += score;
+  saveToDisk();
+  CloudAuth.debouncedSync();
+
+  // Show completion screen
+  document.getElementById('mission-rating').textContent = rating;
+  document.getElementById('mission-rating').style.color = ratingColors[rating];
+
+  const bd = document.getElementById('mission-score-breakdown');
+  bd.innerHTML = `
+    <div><span class="label">Base Score:</span> <span class="value">1000</span></div>
+    <div><span class="label">Time Bonus:</span> <span class="value">+${Math.floor(timeBonus)}</span></div>
+    <div><span class="label">Stealth Bonus:</span> <span class="value" style="color:${stealthBonus?'#00ff66':'#ff3333'}">${stealthBonus ? '+500' : '+0'}</span></div>
+    <div><span class="label">Ghost Bonus:</span> <span class="value" style="color:${ghostBonus?'#00ff66':'#ff3333'}">${ghostBonus ? '+1000' : '+0'}</span></div>
+    <div><span class="label">No-Kill Bonus:</span> <span class="value" style="color:${noKillBonus?'#00ff66':'#ff3333'}">${noKillBonus ? '+500' : '+0'}</span></div>
+    <div><span class="label">Optional Objectives:</span> <span class="value">+${optionalCount * 300}</span></div>
+    <div style="margin-top:8px;font-size:20px"><span class="label">TOTAL:</span> <span class="value" style="color:${ratingColors[rating]}">${score}</span></div>
+    <div><span class="label">Credits Earned:</span> <span class="value" style="color:#f5c842">+${currency} CR</span></div>
+  `;
+
+  document.getElementById('mission-complete').style.display = 'flex';
+}
+
+// ============================================================
+// HUD UPDATE
+// ============================================================
+function updateHUD() {
+  // Health
+  document.getElementById('hp-text').textContent = Math.max(0, Math.ceil(player.hp));
+  document.getElementById('hp-bar').style.width = Math.max(0, (player.hp / player.maxHp) * 100) + '%';
+  if (player.hp < 30) {
+    document.getElementById('hp-bar').style.background = 'linear-gradient(90deg, #ff3333, #ff0000)';
+  } else {
+    document.getElementById('hp-bar').style.background = 'linear-gradient(90deg, #00ff66, #00cc44)';
+  }
+
+  // Weapon
+  const wk = player.weapons[player.weaponIndex];
+  const w = WEAPONS[wk];
+  document.getElementById('weapon-name').textContent = w ? w.name : '--';
+  if (w && !w.melee) {
+    const ammo = player.ammo[wk];
+    document.getElementById('ammo-current').textContent = ammo ? ammo.current : '--';
+    document.getElementById('ammo-reserve').textContent = ammo ? '/ ' + ammo.reserve : '';
+  } else {
+    document.getElementById('ammo-current').textContent = w && w.melee ? '--' : '--';
+    document.getElementById('ammo-reserve').textContent = '';
+  }
+  document.getElementById('reload-text').textContent = player.reloading ? 'RELOADING...' : '';
+
+  // Weapon slots
+  const slotsEl = document.getElementById('weapon-slots');
+  slotsEl.innerHTML = '';
+  for (let i = 0; i < player.weapons.length; i++) {
+    const ws = WEAPONS[player.weapons[i]];
+    const div = document.createElement('div');
+    div.className = 'weapon-slot' + (i === player.weaponIndex ? ' active' : '');
+    div.textContent = (i+1) + ': ' + (ws ? ws.name : '?');
+    slotsEl.appendChild(div);
+  }
+
+  // Gadget
+  const gk = player.gadgets[player.gadgetIndex];
+  const gd = GADGETS[gk];
+  document.getElementById('gadget-name').textContent = gd ? gd.name : '--';
+  document.getElementById('gadget-count').textContent = gd ? 'x' + player.gadgetUses[gk] : '';
+
+  // Noise meter
+  const noisePercent = Math.min(100, (STATE.noiseLevel / 15) * 100);
+  document.getElementById('noise-fill').style.height = noisePercent + '%';
+
+  // Objective
+  const nextObj = STATE.allObjectives.find(o => !o.found);
+  document.getElementById('objective-text').textContent = nextObj ? nextObj.desc : 'ALL OBJECTIVES COMPLETE - EXTRACT';
+
+  // Timer
+  const mins = Math.floor(STATE.missionTime / 60);
+  const secs = Math.floor(STATE.missionTime % 60);
+  document.getElementById('mission-timer').textContent = (mins < 10 ? '0' : '') + mins + ':' + (secs < 10 ? '0' : '') + secs;
+
+  // Alert
+  updateAlertHUD();
+}
+
+// ============================================================
+// NOTIFICATION SYSTEM
+// ============================================================
+let notifTimeout = null;
+function showNotification(text) {
+  const el = document.getElementById('notification');
+  el.textContent = text;
+  el.style.display = 'block';
+  clearTimeout(notifTimeout);
+  notifTimeout = setTimeout(() => { el.style.display = 'none'; }, 3000);
+}
+
+// ============================================================
+// PAUSE
+// ============================================================
+function togglePause() {
+  if (STATE.phase === 'playing') {
+    STATE.phase = 'paused';
+    document.getElementById('pause-menu').style.display = 'flex';
+    document.exitPointerLock();
+  } else if (STATE.phase === 'paused') {
+    STATE.phase = 'playing';
+    document.getElementById('pause-menu').style.display = 'none';
+    canvas.requestPointerLock();
+  }
+}
+
+// ============================================================
+// DEBUG / ADMIN CONSOLE
+// ============================================================
+const ADMIN = {
+  godMode: false,
+  infAmmo: false,
+  wallhack: false,
+  speedHack: false,
+  noclip: false
+};
+
+function toggleAdminPanel() {
+  adminPanelVisible = !adminPanelVisible;
+  const panel = document.getElementById('admin-panel-overlay');
+  if (adminPanelVisible) {
+    panel.classList.add('visible');
+    document.exitPointerLock();
+    buildAdminButtons();
+  } else {
+    panel.classList.remove('visible');
+    if (STATE.phase === 'playing') canvas.requestPointerLock();
+  }
+}
+
+function adminStatusMsg(msg) {
+  const el = document.getElementById('admin-status-msg');
+  el.textContent = msg;
+  clearTimeout(el._timer);
+  el._timer = setTimeout(() => { el.textContent = ''; }, 2500);
+}
+
+const ADMIN_BUTTONS = [
+  { label: 'God Mode', key: 'godMode', toggle: true, action() { ADMIN.godMode = !ADMIN.godMode; adminStatusMsg('God mode: ' + (ADMIN.godMode ? 'ON' : 'OFF')); } },
+  { label: 'Infinite Ammo', key: 'infAmmo', toggle: true, action() { ADMIN.infAmmo = !ADMIN.infAmmo; if (ADMIN.infAmmo) { for (const wk of player.weapons) { if (player.ammo[wk]) { player.ammo[wk].current = 999; player.ammo[wk].reserve = 999; } } } adminStatusMsg('Infinite ammo: ' + (ADMIN.infAmmo ? 'ON' : 'OFF')); updateHUD(); } },
+  { label: 'Skip Mission', toggle: false, action() { STATE.allObjectives.forEach(o => o.found = true); completeMission(); adminStatusMsg('Mission skipped'); toggleAdminPanel(); } },
+  { label: 'Give All Weapons', toggle: false, action() { player.weapons = Object.keys(WEAPONS); for (const wk of player.weapons) { const w = WEAPONS[wk]; if (w.mag > 0) { player.ammo[wk] = { current: w.mag, reserve: w.reserve * 5, mag: w.mag }; } } adminStatusMsg('All weapons given'); updateHUD(); } },
+  { label: 'Give 10000 CR', toggle: false, action() { SAVE.currency += 10000; saveToDisk(); adminStatusMsg('Added 10000 CR. Total: ' + SAVE.currency); } },
+  { label: 'Unlock All Missions', toggle: false, action() { for (let i = 0; i < 10; i++) if (!SAVE.completedMissions.includes(i)) SAVE.completedMissions.push(i); saveToDisk(); adminStatusMsg('All missions unlocked'); } },
+  { label: 'Reset Alert', toggle: false, action() { STATE.alertLevel = 'GREEN'; STATE.alertTimer = 0; updateAlertHUD(); adminStatusMsg('Alert reset to GREEN'); } },
+  { label: 'All Upgrades', toggle: false, action() { for (const uk of Object.keys(UPGRADE_DEFS)) { if (!SAVE.upgrades.includes(uk)) SAVE.upgrades.push(uk); } saveToDisk(); adminStatusMsg('All upgrades acquired'); } },
+  { label: 'Wallhack', key: 'wallhack', toggle: true, action() { ADMIN.wallhack = !ADMIN.wallhack; adminStatusMsg('Wallhack: ' + (ADMIN.wallhack ? 'ON' : 'OFF')); } },
+  { label: 'Speed Hack', key: 'speedHack', toggle: true, action() { player.speedHack = !player.speedHack; adminStatusMsg('Speed hack: ' + (player.speedHack ? 'ON' : 'OFF')); } },
+  { label: 'No Clip', key: 'noclip', toggle: true, action() { player.noclip = !player.noclip; adminStatusMsg('Noclip: ' + (player.noclip ? 'ON' : 'OFF')); } }
+];
+
+function buildAdminButtons() {
+  const grid = document.getElementById('admin-btn-grid');
+  grid.innerHTML = '';
+  for (const def of ADMIN_BUTTONS) {
+    const btn = document.createElement('button');
+    btn.className = 'admin-btn';
+    let isOn = false;
+    if (def.toggle && def.key) {
+      isOn = (def.key === 'speedHack' || def.key === 'noclip') ? player[def.key] : ADMIN[def.key];
+      if (isOn) btn.classList.add('active');
+    }
+    btn.innerHTML = def.label + (def.toggle ? '<span class="btn-state">' + (isOn ? 'ON' : 'OFF') + '</span>' : '');
+    btn.addEventListener('click', () => {
+      def.action();
+      buildAdminButtons();
+    });
+    grid.appendChild(btn);
+  }
+}
+
+document.getElementById('admin-close-btn').addEventListener('click', () => toggleAdminPanel());
+
+// ============================================================
+// GAME LOOP
+// ============================================================
+let lastTime = 0;
+
+function gameLoop(timestamp) {
+  requestAnimationFrame(gameLoop);
+
+  let dt = Math.min((timestamp - lastTime) / 1000, 0.05);
+  if (dt <= 0 || isNaN(dt)) dt = 0;
+  lastTime = timestamp;
+
+  if (STATE.phase === 'playing') {
+    STATE.missionTime += dt;
+    updatePlayer(dt);
+    updateGuards(dt);
+    updateCameras(dt);
+    updateAlertTimer(dt);
+    updateInteractionPrompt();
+
+    // Infinite ammo cheat
+    if (ADMIN.infAmmo) {
+      for (const wk of player.weapons) {
+        if (player.ammo[wk]) { player.ammo[wk].current = player.ammo[wk].mag; player.ammo[wk].reserve = 999; }
+      }
+    }
+
+    render();
+    renderMinimap();
+    updateHUD();
+  } else if (STATE.phase === 'paused') {
+    // Still render but don't update
+    render();
+    renderMinimap();
+  }
+}
+
+// ============================================================
+// TITLE SCREEN ANIMATION
+// ============================================================
+let _titleAnimRunning = false;
+
+function animateTitleBG() {
+  if (_titleAnimRunning) return;
+  _titleAnimRunning = true;
+
+  const tc = document.getElementById('title-bg-canvas');
+  if (!tc) return;
+  const tctx = tc.getContext('2d');
+  tc.width = window.innerWidth;
+  tc.height = window.innerHeight;
+
+  // Matrix falling characters
+  const fontSize = 14;
+  const columns = Math.floor(tc.width / fontSize);
+  const drops = [];
+  const chars = '0123456789ABCDEF><{}[]|/\\$#@!%&*~SHADOW';
+  for (let i = 0; i < columns; i++) {
+    drops[i] = Math.random() * -100;
+  }
+
+  // Particles for network effect
+  const particles = [];
+  for (let i = 0; i < 40; i++) {
+    particles.push({
+      x: Math.random() * tc.width,
+      y: Math.random() * tc.height,
+      vx: (Math.random() - 0.5) * 0.4,
+      vy: (Math.random() - 0.5) * 0.4,
+      size: Math.random() * 2 + 0.5,
+      alpha: Math.random() * 0.25 + 0.05
+    });
+  }
+
+  // Radar sweep
+  let radarAngle = 0;
+  const radarCX = tc.width * 0.85;
+  const radarCY = tc.height * 0.75;
+  const radarR = 60;
+
+  function drawTitle() {
+    if (document.getElementById('title-screen').style.display === 'none' &&
+        document.getElementById('mission-select').style.display === 'none' &&
+        document.getElementById('loadout-screen').style.display === 'none' &&
+        document.getElementById('upgrades-screen').style.display === 'none' &&
+        document.getElementById('stats-screen').style.display === 'none' &&
+        document.getElementById('settings-screen').style.display === 'none') {
+      _titleAnimRunning = false;
+      return;
+    }
+
+    // Fade trail
+    tctx.fillStyle = 'rgba(6,10,8,0.12)';
+    tctx.fillRect(0, 0, tc.width, tc.height);
+
+    // Matrix rain
+    tctx.font = fontSize + 'px monospace';
+    for (let i = 0; i < columns; i++) {
+      const ch = chars[Math.floor(Math.random() * chars.length)];
+      const y = drops[i] * fontSize;
+      // Head character brighter
+      tctx.fillStyle = 'rgba(0,255,102,0.25)';
+      tctx.fillText(ch, i * fontSize, y);
+      // Slightly brighter head
+      if (Math.random() > 0.95) {
+        tctx.fillStyle = 'rgba(160,255,200,0.4)';
+        tctx.fillText(ch, i * fontSize, y);
+      }
+
+      drops[i]++;
+      if (y > tc.height && Math.random() > 0.975) {
+        drops[i] = 0;
+      }
+    }
+
+    // Particles + connecting lines
+    for (const p of particles) {
+      p.x += p.vx;
+      p.y += p.vy;
+      if (p.x < 0) p.x = tc.width;
+      if (p.x > tc.width) p.x = 0;
+      if (p.y < 0) p.y = tc.height;
+      if (p.y > tc.height) p.y = 0;
+      tctx.fillStyle = `rgba(0,255,102,${p.alpha})`;
+      tctx.beginPath();
+      tctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      tctx.fill();
+    }
+    tctx.strokeStyle = 'rgba(0,255,102,0.03)';
+    tctx.lineWidth = 0.5;
+    for (let i = 0; i < particles.length; i++) {
+      for (let j = i+1; j < particles.length; j++) {
+        const dist = Math.hypot(particles[i].x - particles[j].x, particles[i].y - particles[j].y);
+        if (dist < 100) {
+          tctx.beginPath();
+          tctx.moveTo(particles[i].x, particles[i].y);
+          tctx.lineTo(particles[j].x, particles[j].y);
+          tctx.stroke();
+        }
+      }
+    }
+
+    // Radar sweep (bottom right)
+    radarAngle += 0.02;
+    tctx.strokeStyle = 'rgba(0,255,102,0.12)';
+    tctx.lineWidth = 1;
+    tctx.beginPath();
+    tctx.arc(radarCX, radarCY, radarR, 0, Math.PI * 2);
+    tctx.stroke();
+    tctx.beginPath();
+    tctx.arc(radarCX, radarCY, radarR * 0.5, 0, Math.PI * 2);
+    tctx.stroke();
+    // Sweep line
+    const sweepGrad = tctx.createLinearGradient(radarCX, radarCY, radarCX + Math.cos(radarAngle) * radarR, radarCY + Math.sin(radarAngle) * radarR);
+    sweepGrad.addColorStop(0, 'rgba(0,255,102,0.3)');
+    sweepGrad.addColorStop(1, 'rgba(0,255,102,0.0)');
+    tctx.strokeStyle = sweepGrad;
+    tctx.lineWidth = 2;
+    tctx.beginPath();
+    tctx.moveTo(radarCX, radarCY);
+    tctx.lineTo(radarCX + Math.cos(radarAngle) * radarR, radarCY + Math.sin(radarAngle) * radarR);
+    tctx.stroke();
+    // Sweep cone trail
+    tctx.fillStyle = 'rgba(0,255,102,0.02)';
+    tctx.beginPath();
+    tctx.moveTo(radarCX, radarCY);
+    tctx.arc(radarCX, radarCY, radarR, radarAngle - 0.5, radarAngle);
+    tctx.closePath();
+    tctx.fill();
+    // Radar blips
+    for (let b = 0; b < 3; b++) {
+      const ba = radarAngle + b * 2.1 + 0.5;
+      const br = radarR * (0.3 + b * 0.2);
+      const bx = radarCX + Math.cos(ba) * br;
+      const by = radarCY + Math.sin(ba) * br;
+      const fade = Math.max(0, 0.3 - ((radarAngle - ba + 10) % (Math.PI * 2)) * 0.05);
+      tctx.fillStyle = `rgba(0,255,102,${fade})`;
+      tctx.fillRect(bx - 1, by - 1, 3, 3);
+    }
+
+    requestAnimationFrame(drawTitle);
+  }
+
+  // Clear fully before starting
+  tctx.fillStyle = '#060a08';
+  tctx.fillRect(0, 0, tc.width, tc.height);
+  drawTitle();
+}
+
+// ============================================================
+// MENU SCREENS
+// ============================================================
+function showTitleScreen() {
+  STATE.phase = 'menu';
+  document.getElementById('game-container').style.display = 'none';
+  document.getElementById('title-screen').style.display = 'flex';
+  document.getElementById('mission-select').style.display = 'none';
+  document.getElementById('loadout-screen').style.display = 'none';
+  document.getElementById('upgrades-screen').style.display = 'none';
+  document.getElementById('stats-screen').style.display = 'none';
+  document.getElementById('settings-screen').style.display = 'none';
+  document.getElementById('briefing-screen').style.display = 'none';
+  document.getElementById('title-bg-canvas').style.display = 'block';
+  _titleAnimRunning = false;
+  animateTitleBG();
+}
+
+function showMissionSelect() {
+  document.getElementById('title-screen').style.display = 'none';
+  document.getElementById('mission-select').style.display = 'flex';
+  animateTitleBG();
+
+  const list = document.getElementById('mission-list');
+  list.innerHTML = '';
+  for (let i = 0; i < MISSIONS.length; i++) {
+    const m = MISSIONS[i];
+    const unlocked = i === 0 || SAVE.completedMissions.includes(i - 1);
+    const completed = SAVE.completedMissions.includes(i);
+    const score = SAVE.missionScores[i] || 0;
+
+    let rating = '--';
+    if (score > 4000) rating = 'S';
+    else if (score > 3000) rating = 'A';
+    else if (score > 2000) rating = 'B';
+    else if (score > 1000) rating = 'C';
+    else if (score > 0) rating = 'D';
+
+    const ratingColors = { S: '#f5c842', A: '#00ff66', B: '#00ccff', C: '#aaaaaa', D: '#ff3333', '--': '#444' };
+
+    const card = document.createElement('div');
+    card.className = 'mission-card' + (unlocked ? '' : ' locked');
+    card.innerHTML = `
+      <div class="mission-num">MISSION ${i + 1}</div>
+      <div class="mission-name">${m.name} ${completed ? '&#10003;' : ''}</div>
+      <div class="mission-desc">${m.briefing.substring(0, 80)}...</div>
+      <div class="mission-score" style="color:${ratingColors[rating]}">${rating}</div>
+    `;
+    if (unlocked) {
+      card.addEventListener('click', () => showBriefing(i));
+    }
+    list.appendChild(card);
+  }
+}
+
+function showBriefing(missionIndex) {
+  const m = MISSIONS[missionIndex];
+  document.getElementById('mission-select').style.display = 'none';
+  document.getElementById('briefing-screen').style.display = 'flex';
+  document.getElementById('briefing-title').textContent = 'MISSION ' + (missionIndex + 1) + ': ' + m.name.toUpperCase();
+  document.getElementById('briefing-text').textContent = m.briefing;
+
+  let objHTML = '<div style="margin-bottom:8px;color:#00ff66;letter-spacing:2px">OBJECTIVES</div>';
+  for (const o of m.objectives) {
+    const icon = o.type === 'primary' ? '[!]' : '[+]';
+    const color = o.type === 'primary' ? '#00ccff' : '#888';
+    objHTML += `<div style="color:${color};margin-bottom:4px">${icon} ${o.desc}</div>`;
+  }
+  document.getElementById('briefing-objectives').innerHTML = objHTML;
+
+  document.getElementById('briefing-start-btn').onclick = () => {
+    initAudio();
+    initMission(missionIndex);
+  };
+}
+
+function showLoadout() {
+  document.getElementById('title-screen').style.display = 'none';
+  document.getElementById('loadout-screen').style.display = 'flex';
+
+  const list = document.getElementById('loadout-list');
+  list.innerHTML = '<div style="color:#888;font-size:11px;margin-bottom:12px;letter-spacing:1px">SELECT PRIMARY WEAPON</div>';
+
+  const primaries = ['silenced_pistol', 'pistol', 'smg', 'rifle', 'shotgun', 'sniper', 'tranq'];
+  for (const wk of primaries) {
+    const w = WEAPONS[wk];
+    const selected = SAVE.loadout.primary === wk;
+    const item = document.createElement('div');
+    item.className = 'loadout-item' + (selected ? ' selected' : '');
+    item.innerHTML = `
+      <div>
+        <div style="color:#00ccff;font-size:14px">${w.name}</div>
+        <div style="color:#666;font-size:11px">DMG:${w.dmg} | NOISE:${w.noise} | MAG:${w.mag}${w.silenced ? ' | SILENCED' : ''}${w.sleep ? ' | TRANQ' : ''}</div>
+      </div>
+      <div style="color:${selected ? '#00ff66' : '#444'};font-size:12px">${selected ? 'EQUIPPED' : 'SELECT'}</div>
+    `;
+    item.addEventListener('click', () => {
+      SAVE.loadout.primary = wk;
+      saveToDisk();
+      CloudAuth.debouncedSync();
+      showLoadout();
+    });
+    list.appendChild(item);
+  }
+}
+
+function showUpgrades() {
+  document.getElementById('title-screen').style.display = 'none';
+  document.getElementById('upgrades-screen').style.display = 'flex';
+
+  document.getElementById('currency-display').textContent = SAVE.currency + ' CR';
+
+  const list = document.getElementById('upgrades-list');
+  list.innerHTML = '';
+
+  for (const [uk, ud] of Object.entries(UPGRADE_DEFS)) {
+    const owned = SAVE.upgrades.includes(uk);
+    const canBuy = !owned && SAVE.currency >= ud.cost;
+    const item = document.createElement('div');
+    item.className = 'upgrade-item' + (owned ? ' owned' : '');
+    item.innerHTML = `
+      <div>
+        <div style="color:${owned ? '#00ff66' : '#f5c842'};font-size:14px">${ud.name}</div>
+        <div style="color:#888;font-size:11px">${ud.desc}</div>
+      </div>
+      <div style="color:${owned ? '#00ff66' : (canBuy ? '#f5c842' : '#ff3333')};font-size:13px;font-family:'Orbitron',sans-serif">
+        ${owned ? 'OWNED' : ud.cost + ' CR'}
+      </div>
+    `;
+    if (canBuy) {
+      item.addEventListener('click', () => {
+        SAVE.currency -= ud.cost;
+        SAVE.upgrades.push(uk);
+        saveToDisk();
+        CloudAuth.debouncedSync();
+        showUpgrades();
+      });
+      item.style.cursor = 'pointer';
+    }
+    list.appendChild(item);
+  }
+}
+
+function showStats() {
+  document.getElementById('title-screen').style.display = 'none';
+  document.getElementById('stats-screen').style.display = 'flex';
+
+  const s = SAVE.stats;
+  const content = document.getElementById('stats-content');
+  const stats = [
+    ['Missions Played', s.missionsPlayed],
+    ['Missions Completed', s.missionsCompleted],
+    ['Guards Eliminated', s.guardsKilled],
+    ['Guards Tranquilized', s.guardsKnockedOut],
+    ['Times Detected', s.timesDetected],
+    ['Ghost Runs', s.ghostRuns],
+    ['Alarms Triggered', s.alarmsTriggered],
+    ['Total Score', s.totalScore],
+    ['Credits', SAVE.currency]
+  ];
+
+  content.innerHTML = '';
+  for (const [label, val] of stats) {
+    const box = document.createElement('div');
+    box.className = 'stat-box';
+    box.innerHTML = `<div class="stat-val">${val}</div><div class="stat-label">${label}</div>`;
+    content.appendChild(box);
+  }
+}
+
+function showSettings() {
+  document.getElementById('title-screen').style.display = 'none';
+  document.getElementById('settings-screen').style.display = 'flex';
+}
+
+// ============================================================
+// BUTTON EVENT LISTENERS
+// ============================================================
+document.getElementById('btn-newgame').addEventListener('click', () => showBriefing(0));
+document.getElementById('btn-missions').addEventListener('click', showMissionSelect);
+document.getElementById('btn-loadout').addEventListener('click', showLoadout);
+document.getElementById('btn-upgrades').addEventListener('click', showUpgrades);
+document.getElementById('btn-stats').addEventListener('click', showStats);
+document.getElementById('btn-settings').addEventListener('click', showSettings);
+
+document.getElementById('missions-back-btn').addEventListener('click', showTitleScreen);
+document.getElementById('loadout-back-btn').addEventListener('click', showTitleScreen);
+document.getElementById('upgrades-back-btn').addEventListener('click', showTitleScreen);
+document.getElementById('stats-back-btn').addEventListener('click', showTitleScreen);
+document.getElementById('settings-back-btn').addEventListener('click', showTitleScreen);
+
+document.getElementById('pause-resume-btn').addEventListener('click', togglePause);
+document.getElementById('pause-quit-btn').addEventListener('click', () => {
+  STATE.phase = 'menu';
+  document.getElementById('pause-menu').style.display = 'none';
+  showTitleScreen();
+});
+
+document.getElementById('death-retry-btn').addEventListener('click', () => {
+  document.getElementById('death-screen').style.display = 'none';
+  initMission(STATE.currentMission);
+});
+document.getElementById('death-menu-btn').addEventListener('click', () => {
+  document.getElementById('death-screen').style.display = 'none';
+  showTitleScreen();
+});
+
+document.getElementById('complete-continue-btn').addEventListener('click', () => {
+  document.getElementById('mission-complete').style.display = 'none';
+  showTitleScreen();
+});
+
+// Settings sliders
+document.getElementById('sens-slider').addEventListener('input', e => {
+  document.getElementById('sens-label').textContent = e.target.value;
+});
+
+document.getElementById('sfx-volume').addEventListener('input', e => {
+  sfxVolume = e.target.value / 100;
+  document.getElementById('sfx-volume-label').textContent = e.target.value + '%';
+});
+
+// ============================================================
+// GLASS BREAKING SYSTEM
+// ============================================================
+function breakGlass(x, y) {
+  const gp = glassPositions.find(g => g.x === x && g.y === y && !g.broken);
+  if (gp) {
+    gp.broken = true;
+    SFX.glassBrk();
+    makeNoise(x + 0.5, y + 0.5, 20);
+    showNotification('GLASS BROKEN!');
+  }
+}
+
+// Shooting at glass
+function checkGlassBreak(angle) {
+  const hit = castRay(player.x, player.y, angle);
+  if (hit.tile === 6) {
+    breakGlass(hit.mapX, hit.mapY);
+  }
+}
+
+// ============================================================
+// ENHANCED GUARD PATROL GENERATION
+// ============================================================
+function generatePatrolPath(startX, startY, mapW, mapH, mapData) {
+  const points = [{x: startX + 0.5, y: startY + 0.5}];
+  let cx = startX, cy = startY;
+  const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+
+  for (let step = 0; step < 4; step++) {
+    // Try to walk in a random direction for a random distance
+    const dir = dirs[Math.floor(Math.random() * dirs.length)];
+    const dist = 3 + Math.floor(Math.random() * 5);
+    let nx = cx, ny = cy;
+    for (let d = 0; d < dist; d++) {
+      const tx = nx + dir[0], ty = ny + dir[1];
+      if (tx > 0 && tx < mapW - 1 && ty > 0 && ty < mapH - 1) {
+        const tile = mapData[ty][tx];
+        if (tile === 0 || tile === 14 || tile === 4 || tile === 5) {
+          nx = tx; ny = ty;
+        } else break;
+      } else break;
+    }
+    if (nx !== cx || ny !== cy) {
+      points.push({x: nx + 0.5, y: ny + 0.5});
+      cx = nx; cy = ny;
+    }
+  }
+
+  // Close the loop back to start
+  if (points.length > 1) {
+    points.push({x: startX + 0.5, y: startY + 0.5});
+  }
+  return points;
+}
+
+// ============================================================
+// HIDING IN LOCKERS
+// ============================================================
+function isPlayerHiding() {
+  if (!player.crouching) return false;
+  // Check against tracked hiding spot positions (tile 13 was converted to floor)
+  const px = Math.floor(player.x), py = Math.floor(player.y);
+  for (const hs of hidingSpots) {
+    if (hs.x === px && hs.y === py) return true;
+  }
+  return false;
+}
+
+// ============================================================
+// ENHANCED SOUND EFFECTS
+// ============================================================
+const SFX2 = {
+  stealthKill() {
+    initAudio();
+    playNoise(0.03, 0.05);
+    playTone(150, 0.1, 'sawtooth', 0.05, true);
+    setTimeout(() => playTone(100, 0.08, 'sine', 0.03, true), 50);
+  },
+  alarmLoop() {
+    initAudio();
+    playTone(500, 0.2, 'sawtooth', 0.06);
+    setTimeout(() => playTone(700, 0.2, 'sawtooth', 0.06), 250);
+    setTimeout(() => playTone(500, 0.2, 'sawtooth', 0.06), 500);
+  },
+  doorLocked() {
+    initAudio();
+    playTone(200, 0.1, 'square', 0.05);
+    playTone(150, 0.1, 'square', 0.04);
+  },
+  objectivePickup() {
+    initAudio();
+    playTone(880, 0.08, 'sine', 0.05);
+    setTimeout(() => playTone(1100, 0.1, 'sine', 0.06), 100);
+    setTimeout(() => playTone(1320, 0.15, 'sine', 0.07), 200);
+  },
+  ventCrawl() {
+    initAudio();
+    playNoise(0.08, 0.015);
+    playTone(80, 0.06, 'sine', 0.01, true);
+  },
+  disguiseOn() {
+    initAudio();
+    playTone(600, 0.15, 'sine', 0.04);
+    setTimeout(() => playTone(800, 0.1, 'sine', 0.03), 150);
+  },
+  guardsAlerted() {
+    initAudio();
+    playTone(250, 0.2, 'square', 0.08, true);
+    playNoise(0.1, 0.04);
+  },
+  missionFail() {
+    initAudio();
+    playTone(300, 0.3, 'sawtooth', 0.08, true);
+    setTimeout(() => playTone(200, 0.4, 'sawtooth', 0.1, true), 300);
+  },
+  missionSuccess() {
+    initAudio();
+    const notes = [523, 659, 784, 1047];
+    notes.forEach((n, i) => {
+      setTimeout(() => playTone(n, 0.2, 'sine', 0.06), i * 150);
+    });
+  },
+  heartbeat() {
+    initAudio();
+    playTone(50, 0.08, 'sine', 0.04, true);
+    setTimeout(() => playTone(50, 0.06, 'sine', 0.03, true), 120);
+  }
+};
+
+// ============================================================
+// COMBAT PARTICLES / EFFECTS
+// ============================================================
+const particles = [];
+
+function spawnParticles(x, y, color, count, speed) {
+  for (let i = 0; i < count; i++) {
+    particles.push({
+      x, y,
+      vx: (Math.random() - 0.5) * speed,
+      vy: (Math.random() - 0.5) * speed,
+      life: 0.3 + Math.random() * 0.5,
+      color: color,
+      size: 1 + Math.random() * 2
+    });
+  }
+}
+
+function updateParticles(dt) {
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    p.life -= dt;
+    if (p.life <= 0) particles.splice(i, 1);
+  }
+}
+
+function renderParticlesOnScreen() {
+  for (const p of particles) {
+    const dx = p.x - player.x, dy = p.y - player.y;
+    const dist = Math.hypot(dx, dy);
+    const angle = Math.atan2(dy, dx) - player.angle;
+    let normAngle = angle;
+    while (normAngle > Math.PI) normAngle -= Math.PI * 2;
+    while (normAngle < -Math.PI) normAngle += Math.PI * 2;
+    if (Math.abs(normAngle) > FOV / 2) continue;
+
+    const screenX = (W / 2) + (normAngle / (FOV / 2)) * (W / 2);
+    const screenY = H / 2;
+    const size = Math.max(1, p.size * 3 / dist);
+
+    ctx.globalAlpha = Math.max(0, p.life / 0.5);
+    ctx.fillStyle = p.color;
+    ctx.fillRect(screenX - size/2, screenY - size/2, size, size);
+    ctx.globalAlpha = 1;
+  }
+}
+
+// ============================================================
+// ENHANCED RENDER — Dark zone ambient, vent grates, more visuals
+// ============================================================
+let _darkZoneGrad = null, _dzW = 0, _dzH = 0;
+function renderDarkZoneOverlay() {
+  if (_dzW !== W || _dzH !== H) {
+    _darkZoneGrad = ctx.createRadialGradient(W/2, H/2, W*0.2, W/2, H/2, W*0.5);
+    _darkZoneGrad.addColorStop(0, 'rgba(0,0,0,0)');
+    _darkZoneGrad.addColorStop(1, 'rgba(0,0,0,0.5)');
+    _dzW = W; _dzH = H;
+  }
+  ctx.fillStyle = _darkZoneGrad;
+  ctx.fillRect(0, 0, W, H);
+}
+
+function renderDisguiseOverlay() {
+  // If disguise active, show subtle green tint
+  if (STATE.disguiseTimer > 0) {
+    const alpha = 0.05 + Math.sin(Date.now() / 500) * 0.02;
+    ctx.fillStyle = `rgba(0,255,100,${alpha})`;
+    ctx.fillRect(0, 0, W, H);
+    // Timer text
+    ctx.save();
+    ctx.font = '12px Orbitron, sans-serif';
+    ctx.fillStyle = '#00ff66';
+    ctx.textAlign = 'left';
+    ctx.fillText('DISGUISE: ' + Math.ceil(STATE.disguiseTimer) + 's', 30, H - 20);
+    ctx.restore();
+  }
+}
+
+function renderCrouchIndicator() {
+  if (player.crouching) {
+    ctx.save();
+    ctx.font = '11px Rajdhani, sans-serif';
+    ctx.fillStyle = '#00ccff88';
+    ctx.textAlign = 'center';
+    ctx.fillText('CROUCHING', W/2, H - 30);
+    ctx.restore();
+  }
+}
+
+function renderSprintIndicator() {
+  if (player.sprinting) {
+    ctx.save();
+    ctx.font = '11px Rajdhani, sans-serif';
+    ctx.fillStyle = '#ff666688';
+    ctx.textAlign = 'center';
+    ctx.fillText('SPRINTING', W/2, H - 30);
+    ctx.restore();
+    // Speed lines
+    ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+    ctx.lineWidth = 1;
+    for (let i = 0; i < 8; i++) {
+      const lx = Math.random() * W;
+      ctx.beginPath();
+      ctx.moveTo(lx, 0);
+      ctx.lineTo(lx + (Math.random()-0.5)*20, H);
+      ctx.stroke();
+    }
+  }
+}
+
+function renderLowHealthOverlay() {
+  if (player.hp < 30 && player.alive) {
+    const pulse = 0.1 + Math.sin(Date.now() / 300) * 0.05;
+    ctx.fillStyle = `rgba(255,0,0,${pulse})`;
+    ctx.fillRect(0, 0, W, H);
+    // Heartbeat sound
+    if (Date.now() % 1000 < 50) SFX2.heartbeat();
+  }
+}
+
+// ============================================================
+// ENHANCED MINIMAP — Alarm panels, terminals, hiding spots
+// ============================================================
+function renderMinimapExtras() {
+  const mc = document.getElementById('minimap');
+  const mx = mc.getContext('2d');
+  const mw = mc.width, mh = mc.height;
+  const scale = Math.min(mw / MAP_W, mh / MAP_H);
+
+  // Alarm panels
+  for (let i = 0; i < alarmPanels.length; i++) {
+    const ap = alarmPanels[i];
+    mx.fillStyle = STATE.disabledAlarms[i] ? '#444' : '#ff6600';
+    mx.fillRect(ap.x * scale - 1, ap.y * scale - 1, 3, 3);
+  }
+
+  // Terminals
+  for (let i = 0; i < terminalPositions.length; i++) {
+    const tp = terminalPositions[i];
+    mx.fillStyle = STATE.hackedTerminals[i] ? '#00ff66' : '#00ccff';
+    mx.fillRect(tp.x * scale - 1, tp.y * scale - 1, 3, 3);
+  }
+
+  // Hiding spots
+  for (const hs of hidingSpots) {
+    mx.fillStyle = 'rgba(0,100,50,0.4)';
+    mx.fillRect(hs.x * scale, hs.y * scale, scale, scale);
+  }
+
+  // Smoke effects
+  for (const s of STATE.smokeEffects) {
+    mx.fillStyle = 'rgba(200,200,200,0.3)';
+    mx.beginPath();
+    mx.arc(s.x * scale, s.y * scale, s.radius * scale, 0, Math.PI * 2);
+    mx.fill();
+  }
+
+  // EMP effects
+  for (const e of STATE.empEffects) {
+    mx.strokeStyle = 'rgba(0,150,255,0.3)';
+    mx.lineWidth = 1;
+    mx.beginPath();
+    mx.arc(e.x * scale, e.y * scale, e.radius * scale, 0, Math.PI * 2);
+    mx.stroke();
+  }
+}
+
+// ============================================================
+// ENHANCED MAP DATA — More detailed room contents
+// ============================================================
+
+// Map enhancements for 1 and 4 are now integrated into the redesigned maps above
+
+// Map 10 enhancements: make it the biggest, most complex
+(function() {
+  const m = MAP_10;
+  // Additional guard patrols
+  m[9][16]=5; m[25][10]=5; m[35][24]=5; m[37][16]=5;
+  // More vents for stealth routing
+  for (let y=14;y<16;y++) m[y][16]=7;
+  for (let x=28;x<32;x++) m[34][x]=7;
+  // Additional dark zones
+  for (let y=36;y<38;y++) for (let x=22;x<26;x++) m[y][x]=14;
+  // More cameras
+  m[18][4]=9; m[32][30]=9; m[38][20]=9;
+  // Hiding spots
+  m[15][30]=13; m[29][24]=13; m[36][22]=13;
+  // Additional alarm panels
+  m[28][4]=11; m[34][36]=11;
+  // Extra laser grids
+  m[14][20]=10; m[30][22]=10;
+})();
+
+// ============================================================
+// WEAPON PICKUP SYSTEM
+// ============================================================
+function pickupWeapon(weaponKey) {
+  if (player.weapons.includes(weaponKey)) {
+    // Add ammo instead
+    const w = WEAPONS[weaponKey];
+    if (player.ammo[weaponKey]) {
+      player.ammo[weaponKey].reserve += w.reserve;
+    }
+    showNotification('AMMO PICKED UP: ' + w.name);
+  } else {
+    player.weapons.push(weaponKey);
+    const w = WEAPONS[weaponKey];
+    if (w.mag > 0) {
+      let mag = w.mag;
+      if (SAVE.upgrades.includes('extended_mag')) mag = Math.floor(mag * 1.5);
+      player.ammo[weaponKey] = { current: mag, reserve: w.reserve, mag: mag };
+    }
+    showNotification('WEAPON ACQUIRED: ' + w.name);
+  }
+  updateHUD();
+}
+
+// ============================================================
+// GUARD DEATH DROPS
+// ============================================================
+function guardDeathDrop(guard) {
+  // 30% chance to drop ammo for a random weapon the player has
+  if (Math.random() < 0.3 && player.weapons.length > 1) {
+    const wk = player.weapons[1 + Math.floor(Math.random() * (player.weapons.length - 1))];
+    if (player.ammo[wk]) {
+      const w = WEAPONS[wk];
+      player.ammo[wk].reserve += Math.floor(w.mag * 0.5);
+      showNotification('AMMO FOUND');
+      updateHUD();
+    }
+  }
+}
+
+// ============================================================
+// SCORE MULTIPLIERS AND BONUS TRACKING
+// ============================================================
+const BONUS_TRACKER = {
+  camerasHacked: 0,
+  terminalsHacked: 0,
+  alarmsDisabled: 0,
+  headshots: 0,
+  backstabs: 0,
+  doorsPicklocked: 0,
+
+  reset() {
+    this.camerasHacked = 0;
+    this.terminalsHacked = 0;
+    this.alarmsDisabled = 0;
+    this.headshots = 0;
+    this.backstabs = 0;
+    this.doorsPicklocked = 0;
+  },
+
+  getTotalBonus() {
+    let bonus = 0;
+    bonus += this.camerasHacked * 50;
+    bonus += this.terminalsHacked * 75;
+    bonus += this.alarmsDisabled * 100;
+    bonus += this.backstabs * 150;
+    bonus += this.doorsPicklocked * 25;
+    return bonus;
+  }
+};
+
+// ============================================================
+// GAME TIPS SYSTEM
+// ============================================================
+const TIPS = [
+  'Crouch in dark zones to become nearly invisible to guards.',
+  'Use the tranquilizer gun to silently neutralize guards.',
+  'Hacking alarm panels prevents guards from triggering facility-wide alerts.',
+  'Backstab unaware guards with the knife for a silent instant kill.',
+  'The disguise kit makes guards ignore you for 15 seconds.',
+  'EMP grenades disable cameras and lasers temporarily.',
+  'Smoke grenades block line of sight for both you and guards.',
+  'Sprint makes noise! Use it only when guards are far away.',
+  'Hiding spots (lockers) make you invisible when crouching.',
+  'Press G to cycle gadgets, Q to use the selected gadget.',
+  'Tab toggles the full-size map view.',
+  'Complete secondary objectives for bonus score and credits.',
+  'No-kill runs earn a +500 point bonus.',
+  'Ghost runs (never detected) earn a +1000 point bonus.',
+  'Upgrade Soft Shoes to reduce your movement noise by 50%.',
+  'The Ghost Suit makes you harder to detect in dark zones.',
+  'Vents can only be entered while crouching.',
+  'Glass walls can be shot through to break them.'
+];
+
+function getRandomTip() {
+  return TIPS[Math.floor(Math.random() * TIPS.length)];
+}
+
+// ============================================================
+// LOADING SCREEN WITH TIPS
+// ============================================================
+function showLoadingScreen(missionIndex, callback) {
+  const mission = MISSIONS[missionIndex];
+  ctx.fillStyle = '#060a08';
+  ctx.fillRect(0, 0, W, H);
+  ctx.font = '20px Orbitron, sans-serif';
+  ctx.fillStyle = '#00ff66';
+  ctx.textAlign = 'center';
+  ctx.fillText('LOADING...', W/2, H/2 - 40);
+  ctx.font = '14px Rajdhani, sans-serif';
+  ctx.fillStyle = '#00ccff';
+  ctx.fillText(mission.name.toUpperCase(), W/2, H/2);
+  ctx.font = '11px Rajdhani, sans-serif';
+  ctx.fillStyle = '#666';
+  ctx.fillText('TIP: ' + getRandomTip(), W/2, H/2 + 40);
+
+  // Loading bar animation
+  let progress = 0;
+  function animateLoad() {
+    progress += 0.03;
+    ctx.fillStyle = '#060a08';
+    ctx.fillRect(W/2 - 101, H/2 + 59, 202, 12);
+    ctx.strokeStyle = '#00ff6644';
+    ctx.strokeRect(W/2 - 101, H/2 + 60, 202, 10);
+    ctx.fillStyle = '#00ff66';
+    ctx.fillRect(W/2 - 100, H/2 + 61, Math.min(200, 200 * progress), 8);
+    if (progress < 1) {
+      requestAnimationFrame(animateLoad);
+    } else {
+      callback();
+    }
+  }
+  animateLoad();
+}
+
+// ============================================================
+// ENHANCED GAME LOOP — Integrate all systems cleanly
+// ============================================================
+// Store original functions
+const _baseRender = render;
+const _baseMinimap = renderMinimap;
+const _baseUpdatePlayer = updatePlayer;
+
+// Track damage flash for canvas-based red flash
+let _damageFlashTimer = 0;
+
+// Cached vignette (recreated on resize)
+let _vignetteGrad = null;
+let _vigW = 0, _vigH = 0;
+function getVignetteGrad() {
+  if (_vigW !== W || _vigH !== H) {
+    _vignetteGrad = ctx.createRadialGradient(W/2, H/2, W*0.35, W/2, H/2, W*0.7);
+    _vignetteGrad.addColorStop(0, 'rgba(0,0,0,0)');
+    _vignetteGrad.addColorStop(1, 'rgba(0,0,0,0.35)');
+    _vigW = W; _vigH = H;
+  }
+  return _vignetteGrad;
+}
+
+// Single clean render override
+render = function() {
+  _baseRender();
+  if (currentMap) {
+    // Only render overlays that are active (skip inactive ones)
+    if (isDarkZone(player.x, player.y)) renderDarkZoneOverlay();
+    if (STATE.disguiseTimer > 0) renderDisguiseOverlay();
+    if (player.crouching) renderCrouchIndicator();
+    if (player.sprinting) renderSprintIndicator();
+    if (player.hp < 30 && player.alive) renderLowHealthOverlay();
+    if (particles.length > 0) renderParticlesOnScreen();
+
+    // Cached vignette
+    ctx.fillStyle = getVignetteGrad();
+    ctx.fillRect(0, 0, W, H);
+
+    // Damage red flash
+    if (_damageFlashTimer > 0) {
+      ctx.fillStyle = `rgba(255,0,0,${_damageFlashTimer * 0.4})`;
+      ctx.fillRect(0, 0, W, H);
+      _damageFlashTimer = Math.max(0, _damageFlashTimer - 0.05);
+    }
+
+    // Red alert pulsing border
+    const alertBorder = document.getElementById('alert-border');
+    if (STATE.alertLevel === 'RED') {
+      alertBorder.classList.add('active');
+      alertBorder.style.opacity = '1';
+    } else {
+      alertBorder.classList.remove('active');
+      alertBorder.style.opacity = '0';
+    }
+
+    if (STATE.phase === 'playing') {
+      renderStealthRating();
+      updateCrosshair();
+    }
+  }
+};
+
+// Single clean minimap override
+renderMinimap = function() {
+  _baseMinimap();
+  if (currentMap) {
+    renderMinimapExtras();
+    renderMinimapLegend();
+  }
+};
+
+// Single clean updatePlayer override
+updatePlayer = function(dt) {
+  _baseUpdatePlayer(dt);
+  updateParticles(dt);
+};
+
+// ============================================================
+// MISSION STATS SUMMARY — Enhanced scoring display
+// ============================================================
+function getDetailedScore() {
+  const mission = MISSIONS[STATE.currentMission];
+  let score = 1000;
+  const timeBonus = Math.max(0, Math.floor((mission.parTime - STATE.missionTime) * 5));
+  score += timeBonus;
+  const stealthBonus = STATE.everRed ? 0 : 500;
+  score += stealthBonus;
+  const ghostBonus = STATE.everDetected ? 0 : 1000;
+  score += ghostBonus;
+  const noKillBonus = STATE.killCount === 0 ? 500 : 0;
+  score += noKillBonus;
+  const optionalCount = STATE.allObjectives.filter(o => o.type === 'secondary' && o.found).length;
+  score += optionalCount * 300;
+  const bonusScore = BONUS_TRACKER.getTotalBonus();
+  score += bonusScore;
+  return { score, timeBonus, stealthBonus, ghostBonus, noKillBonus, optionalCount, bonusScore };
+}
+
+// ============================================================
+// GUARD BODY DISPOSAL
+// ============================================================
+function canHideBody(guard) {
+  // Check if there's a hiding spot within 2 tiles
+  for (const hs of hidingSpots) {
+    if (Math.hypot(hs.x + 0.5 - guard.x, hs.y + 0.5 - guard.y) < 2.5) {
+      return hs;
+    }
+  }
+  return null;
+}
+
+// ============================================================
+// DIFFICULTY SCALING
+// ============================================================
+function getMissionDifficulty(missionIndex) {
+  // Guards get smarter and more numerous in later missions
+  const baseMultiplier = 1 + missionIndex * 0.1;
+  return {
+    guardAccuracy: Math.min(0.8, 0.4 + missionIndex * 0.04),
+    guardViewDist: Math.min(15, 10 + missionIndex * 0.5),
+    guardReaction: Math.max(0.3, 1.0 - missionIndex * 0.06),
+    alertDecayMultiplier: Math.max(0.5, 1.0 - missionIndex * 0.05)
+  };
+}
+
+// ============================================================
+// AUTO-SAVE DURING MISSIONS
+// ============================================================
+let autoSaveTimer = 0;
+function checkAutoSave(dt) {
+  autoSaveTimer += dt;
+  if (autoSaveTimer > 30) { // Every 30 seconds
+    autoSaveTimer = 0;
+    saveToDisk();
+    CloudAuth.debouncedSync();
+  }
+}
+
+// ============================================================
+// COMPREHENSIVE MAP VALIDATION
+// ============================================================
+function validateMap(mapData, w, h) {
+  let playerSpawns = 0;
+  let guardSpawns = 0;
+  let objectives = 0;
+
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const t = mapData[y][x];
+      if (t === 4) playerSpawns++;
+      if (t === 5) guardSpawns++;
+      if (t === 8) objectives++;
+    }
+  }
+
+  return { playerSpawns, guardSpawns, objectives };
+}
+
+// ============================================================
+// TITLE SCREEN KEYBOARD SHORTCUTS
+// ============================================================
+document.addEventListener('keydown', e => {
+  if (STATE.phase === 'menu') {
+    if (e.code === 'Enter') {
+      const titleScreen = document.getElementById('title-screen');
+      if (titleScreen.style.display === 'flex') {
+        showBriefing(0);
+      }
+    }
+  }
+});
+
+// ============================================================
+// GUARD TYPE VISUAL DIFFERENCES
+// ============================================================
+function getGuardColor(guard) {
+  if (guard.sleeping) return '#6666aa';
+  const baseColors = {
+    patrol: { r:200, g:100, b:80 },
+    heavy:  { r:150, g:80, b:80 },
+    sniper: { r:100, g:100, b:180 },
+    elite:  { r:180, g:60, b:180 }
+  };
+
+  const stateMultipliers = {
+    PATROL: 0.7,
+    SUSPICIOUS: 0.85,
+    ALERT: 1.0,
+    COMBAT: 1.0,
+    SEARCH: 0.9,
+    RETURN: 0.75
+  };
+
+  const base = baseColors[guard.type] || baseColors.patrol;
+  const mult = stateMultipliers[guard.state] || 0.7;
+
+  return `rgb(${Math.floor(base.r*mult)},${Math.floor(base.g*mult)},${Math.floor(base.b*mult)})`;
+}
+
+// ============================================================
+// MINIMAP LEGEND
+// ============================================================
+function renderMinimapLegend() {
+  const mc = document.getElementById('minimap');
+  const mctx = mc.getContext('2d');
+  const mw = mc.width;
+
+  // Only show legend on full map
+  if (!document.getElementById('minimap-container').classList.contains('fullmap')) return;
+
+  const legendItems = [
+    { color: '#00ff66', label: 'YOU' },
+    { color: '#ff4444', label: 'GUARD' },
+    { color: '#f5c842', label: 'OBJECTIVE' },
+    { color: '#ff0000', label: 'CAMERA' },
+    { color: '#00ccff', label: 'TERMINAL' },
+    { color: '#884422', label: 'DOOR' }
+  ];
+
+  const x = mw - 70;
+  let y = 10;
+
+  mctx.fillStyle = 'rgba(0,0,0,0.7)';
+  mctx.fillRect(x - 4, y - 4, 68, legendItems.length * 14 + 8);
+
+  mctx.font = '9px Rajdhani, sans-serif';
+  for (const item of legendItems) {
+    mctx.fillStyle = item.color;
+    mctx.fillRect(x, y + 2, 6, 6);
+    mctx.fillStyle = '#aaa';
+    mctx.fillText(item.label, x + 10, y + 8);
+    y += 14;
+  }
+}
+
+// Minimap legend is integrated into the clean override above
+
+// ============================================================
+// CROSSHAIR DYNAMIC SIZE (spread when moving/shooting)
+// ============================================================
+let _crosshairCheckTimer = 0;
+let _crosshairOnTarget = false;
+function updateCrosshair() {
+  const xh = document.getElementById('crosshair');
+  const moving = keys['KeyW'] || keys['KeyS'] || keys['KeyA'] || keys['KeyD'];
+  const shooting = player.shootCooldown > 0;
+  let size = 24;
+  if (moving) size = 28;
+  if (player.sprinting) size = 34;
+  if (shooting) size = 32;
+  if (player.crouching) size = 20;
+  xh.style.fontSize = size + 'px';
+
+  // Color based on what we're aiming at (throttled to every 5 frames)
+  _crosshairCheckTimer++;
+  if (_crosshairCheckTimer >= 5) {
+    _crosshairCheckTimer = 0;
+    const wk = player.weapons[player.weaponIndex];
+    const w = WEAPONS[wk];
+    if (w && !w.melee) {
+      _crosshairOnTarget = !!hitscanGuard();
+    } else {
+      _crosshairOnTarget = false;
+    }
+  }
+
+  if (_crosshairOnTarget) {
+    xh.style.color = '#ff3333';
+    xh.style.textShadow = '0 0 4px #ff3333';
+  } else {
+    xh.style.color = '#00ff66';
+    xh.style.textShadow = '0 0 4px #00ff66';
+  }
+}
+
+// ============================================================
+// FOOTSTEP DETECTION FOR VENTS
+// ============================================================
+function updateVentCrawlSound(dt) {
+  const ct = getTile(player.x, player.y);
+  if (ct === 7 && player.crouching) {
+    const moving = keys['KeyW'] || keys['KeyS'] || keys['KeyA'] || keys['KeyD'];
+    if (moving && Math.random() < dt * 2) {
+      SFX2.ventCrawl();
+    }
+  }
+}
+
+// ============================================================
+// COMPREHENSIVE DIFFICULTY SETTINGS
+// ============================================================
+const DIFFICULTY = {
+  current: 'normal', // easy, normal, hard
+  settings: {
+    easy: { guardAccuracyMult: 0.5, guardViewMult: 0.7, playerDamageMult: 0.5, alertDecayMult: 1.5 },
+    normal: { guardAccuracyMult: 1.0, guardViewMult: 1.0, playerDamageMult: 1.0, alertDecayMult: 1.0 },
+    hard: { guardAccuracyMult: 1.3, guardViewMult: 1.2, playerDamageMult: 1.5, alertDecayMult: 0.7 }
+  },
+  get() { return this.settings[this.current]; }
+};
+
+// ============================================================
+// STEALTH RATING CALCULATION (live during mission)
+// ============================================================
+function getStealthRating() {
+  if (!STATE.everDetected && STATE.killCount === 0) return 'GHOST';
+  if (!STATE.everDetected) return 'SHADOW';
+  if (!STATE.everRed) return 'OPERATIVE';
+  if (STATE.killCount <= 3) return 'AGENT';
+  return 'LOUD';
+}
+
+function getStealthColor() {
+  const rating = getStealthRating();
+  const colors = { GHOST: '#00ff66', SHADOW: '#00ccff', OPERATIVE: '#f5c842', AGENT: '#ff8800', LOUD: '#ff3333' };
+  return colors[rating] || '#888';
+}
+
+// ============================================================
+// RENDER STEALTH RATING IN HUD
+// ============================================================
+function renderStealthRating() {
+  ctx.save();
+  ctx.font = '10px Orbitron, sans-serif';
+  ctx.fillStyle = getStealthColor();
+  ctx.textAlign = 'left';
+  ctx.fillText(getStealthRating(), 30, H - 10);
+  ctx.restore();
+}
+
+// Stealth rating and crosshair are integrated into the clean render override above
+
+// ============================================================
+// KEY CARD SYSTEM
+// ============================================================
+const keyCards = {};
+
+function hasKeyCard(color) {
+  return keyCards[color] === true;
+}
+
+function pickupKeyCard(color) {
+  keyCards[color] = true;
+  showNotification('KEY CARD (' + color.toUpperCase() + ') ACQUIRED');
+}
+
+// ============================================================
+// ENHANCED INTERACTION — Pick up from dead guards
+// ============================================================
+function checkGuardLoot() {
+  for (const g of guards) {
+    if (g.alive || g.sleeping) continue;
+    const dist = Math.hypot(g.x - player.x, g.y - player.y);
+    if (dist < 1.2) {
+      return g;
+    }
+  }
+  return null;
+}
+
+// ============================================================
+// ENVIRONMENTAL HAZARDS
+// ============================================================
+function checkEnvironmentalHazards(dt) {
+  // Check if player is standing on broken glass (make noise)
+  const gp = glassPositions.find(g => g.x === Math.floor(player.x) && g.y === Math.floor(player.y) && g.broken);
+  if (gp) {
+    const moving = keys['KeyW'] || keys['KeyS'] || keys['KeyA'] || keys['KeyD'];
+    if (moving && !player.crouching) {
+      makeNoise(player.x, player.y, 5);
+    }
+  }
+}
+
+// ============================================================
+// GAME OVER CONDITIONS
+// ============================================================
+function checkGameOverConditions() {
+  if (player.hp <= 0 && !ADMIN.godMode) {
+    if (STATE.phase === 'playing') {
+      player.alive = false;
+      STATE.phase = 'dead';
+      SFX2.missionFail();
+      document.getElementById('death-screen').style.display = 'flex';
+      document.exitPointerLock();
+    }
+  }
+}
+
+// ============================================================
+// INITIALIZATION
+// ============================================================
+CloudAuth.init();
+animateTitleBG();
+requestAnimationFrame(gameLoop);
+
+</script>
+</body>
+</html>
